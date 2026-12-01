@@ -267,6 +267,19 @@ export function resetExploreModeActionManager() {
         ),
     );
 
+    actionManager.registerAction(
+        new ExecuteCodeAction(
+            {
+                trigger: ActionManager.OnKeyDownTrigger,
+                parameter: controlState.controlSettings.openSquadScreen,
+            },
+            async () => {
+                const squadScreen = getUserInterfaceState().squadScreen;
+                squadScreen.showHide(!squadScreen.getRoot().isVisible);
+            },
+        ),
+    );
+
     controlState.actionManager = actionManager;
     gameScene.actionManager = actionManager;
 }
