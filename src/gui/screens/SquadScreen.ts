@@ -2,6 +2,7 @@ import { Nullable } from "@babylonjs/core";
 import {
     Container,
     Control,
+    Grid,
     Image,
     Rectangle,
     ScrollBar,
@@ -9,6 +10,13 @@ import {
     TextBlock,
 } from "@babylonjs/gui";
 import { Themes } from "../Themes";
+import {
+    getActorStateComponentArray,
+    getPlayerGuiComponentArray,
+} from "src/modules/ComponentModule";
+import { getGameplayState } from "src/modules/GameStateModule";
+import { AbilityData, LoadoutSlotKey } from "src/types/AbilityTypes";
+import { EntityId } from "bitecs";
 
 interface SquadSlotRowUI {
     rowContainer: Rectangle;
@@ -18,24 +26,44 @@ interface SquadSlotRowUI {
 
 export class SquadScreen {
     private rootContainer: Container;
+    private partySelectionEntryStack: Nullable<StackPanel> = null;
 
-    private nameText: Nullable<TextBlock> = null;
-    private portraitImage: Nullable<Image> = null;
     private featsEntryStack: Nullable<StackPanel> = null;
     private featsScrollbar: Nullable<ScrollBar> = null;
-    private weaponLabelTextBlock: Nullable<TextBlock> = null;
 
     private statValueTextBlocks: TextBlock[] = [];
     private attributeValueTextBlocks: TextBlock[] = [];
-    private powerLabelTextBlocks: TextBlock[] = [];
-    private equipmentLabelTextBlocks: TextBlock[] = [];
+    private powerLabelTextBlocks: Map<LoadoutSlotKey, TextBlock> = new Map();
+    private portraitHighlightUI: Map<EntityId, Rectangle> = new Map();
+
+    private selectedPlayer: EntityId;
 
     private readonly STAT_LABELS = [
-        "LIFE POINTS",
-        "WILL POINTS",
-        "ITEM POINTS",
+        {
+            label: "LIFE POINTS",
+            color: Themes.secondary3,
+            attribute: "lifePoints",
+        },
+        {
+            label: "WILL POINTS",
+            color: Themes.secondary1,
+            attribute: "willPoints",
+        },
     ];
-    private readonly ATTRIBUTE_LABELS = ["MIGHT", "IMPULSE", "GUILE", "HEART"];
+    private readonly ATTRIBUTE_LABELS = [
+        { label: "MIGHT", attribute: "might" },
+        { label: "IMPULSE", attribute: "impulse" },
+        { label: "GUILE", attribute: "guile" },
+        { label: "HEART", attribute: "heart" },
+    ];
+    private readonly POWER_LABELS = [
+        { label: "Accessory", key: LoadoutSlotKey.accessory },
+        { label: "Weapon", key: LoadoutSlotKey.weapon1 },
+        { label: "", key: LoadoutSlotKey.weapon2 },
+        { label: "Equipment", key: LoadoutSlotKey.equipment1 },
+        { label: "", key: LoadoutSlotKey.equipment2 },
+        { label: "Mutation", key: LoadoutSlotKey.mutation },
+    ];
     private readonly MAX_VISIBLE_FEAT_ENTRIES = 5;
     private readonly SCREEN_WIDTH = 600;
     private readonly SCREEN_HEIGHT = 480;
@@ -57,6 +85,8 @@ export class SquadScreen {
 
         const panelUI = this.createPanelUI();
         this.rootContainer.addControl(panelUI);
+
+        this.selectedPlayer = -1;
     }
 
     public getRoot(): Container {
@@ -65,31 +95,120 @@ export class SquadScreen {
 
     public showHide(show: boolean): void {
         this.rootContainer.isVisible = show;
+        if (show) {
+            this.setPartySelection();
+            this.setSelectedPlayer(getGameplayState().playerEntityIds[0]);
+        }
     }
 
-    public setSquadMemberName(name: string): void {
-        if (!this.nameText) {
+    public setPartySelection() {
+        if (!this.partySelectionEntryStack) {
             return;
         }
 
-        this.nameText.text = name;
-    }
-
-    public setPortraitImage(imageSrc: string): void {
-        if (!this.portraitImage) {
-            return;
+        if (
+            this.partySelectionEntryStack.children &&
+            this.partySelectionEntryStack.children.length > 0
+        ) {
+            this.partySelectionEntryStack.clearControls();
         }
 
-        this.portraitImage.source = imageSrc;
+        const gameplayState = getGameplayState();
+        const actorStateComponentArray = getActorStateComponentArray();
+
+        for (const entityId of gameplayState.playerEntityIds) {
+            if (entityId < 0) {
+                continue;
+            }
+            const actorState = actorStateComponentArray[entityId];
+            const portraitUI = this.createPortraitUI(
+                entityId,
+                `sprites/characters/${actorState.spriteUrl}`,
+            );
+            this.portraitHighlightUI.set(entityId, portraitUI.highlight);
+            this.partySelectionEntryStack.addControl(portraitUI.root);
+            if (this.selectedPlayer === entityId) {
+                portraitUI.highlight.thickness = 8;
+            } else {
+                portraitUI.highlight.thickness = 0;
+            }
+        }
     }
 
-    public setStatValue(statIndex: number, value: number): void {
+    public setSelectedPlayer(entityId: EntityId) {
+        const selectedPlayerActorState =
+            getActorStateComponentArray()[entityId];
+        for (let i = 0; i < this.STAT_LABELS.length; i++) {
+            const attribute =
+                selectedPlayerActorState.attributes[
+                    this.STAT_LABELS[i].attribute
+                ];
+            this.setStatValue(
+                i,
+                attribute.currentValue,
+                attribute.maximumValue,
+            );
+        }
+
+        for (let i = 0; i < this.STAT_LABELS.length; i++) {
+            const attribute =
+                selectedPlayerActorState.attributes[
+                    this.STAT_LABELS[i].attribute
+                ];
+            this.setStatValue(
+                i,
+                attribute.currentValue,
+                attribute.maximumValue,
+            );
+        }
+
+        for (let entry of this.powerLabelTextBlocks) {
+            const loadoutKey = entry[0];
+            const actionData =
+                selectedPlayerActorState.actionData.get(loadoutKey);
+            if (actionData) {
+                this.setPowerEntry(loadoutKey, actionData?.name || "");
+            } else {
+                this.setPowerEntry(loadoutKey, "-");
+            }
+        }
+
+        const featEntries = [];
+        for (let featData of selectedPlayerActorState.featData) {
+            featEntries.push({
+                name: featData.name,
+                iconSource: featData.iconURL || "",
+            });
+        }
+
+        this.setFeatEntries(featEntries);
+
+        const previousPortraitHighlight = this.portraitHighlightUI.get(
+            this.selectedPlayer,
+        );
+        if (previousPortraitHighlight) {
+            previousPortraitHighlight.thickness = 0;
+        }
+
+        const newPortraitHighlight = this.portraitHighlightUI.get(entityId);
+        if (newPortraitHighlight) {
+            newPortraitHighlight.thickness = 8;
+        }
+
+        this.selectedPlayer = entityId;
+    }
+
+    public setStatValue(
+        statIndex: number,
+        currentValue: number,
+        maximumValue: number,
+    ): void {
         const statValueText = this.statValueTextBlocks[statIndex];
         if (!statValueText) {
             return;
         }
 
-        statValueText.text = `${Math.round(value)}`;
+        statValueText.text = `${Math.round(currentValue)} / ${Math.round(maximumValue)}`;
     }
 
     public setAttributeValue(attributeIndex: number, value: number): void {
@@ -102,23 +221,19 @@ export class SquadScreen {
         attributeValueText.text = `${Math.round(value)}`;
     }
 
-    public setWeaponEntry(entryName: string): void {
-        if (!this.weaponLabelTextBlock) {
-            return;
+    public setPowerEntry(
+        loadoutSlotKey: LoadoutSlotKey,
+        entryName: string,
+    ): void {
+        const powerEntry = this.powerLabelTextBlocks.get(loadoutSlotKey);
+        if (powerEntry) {
+            this.setLabelText(powerEntry, entryName);
         }
-
-        this.setLabelText(this.weaponLabelTextBlock, entryName);
     }
 
-    public setPowerEntry(slotIndex: number, entryName: string): void {
-        this.setLabelText(this.powerLabelTextBlocks[slotIndex], entryName);
-    }
-
-    public setEquipmentEntry(slotIndex: number, entryName: string): void {
-        this.setLabelText(this.equipmentLabelTextBlocks[slotIndex], entryName);
-    }
-
-    public setFeatEntries(entries: string[]): void {
+    public setFeatEntries(
+        entries: { name: string; iconSource: string }[],
+    ): void {
         const featsEntryStack = this.featsEntryStack;
         if (!featsEntryStack) {
             return;
@@ -127,7 +242,9 @@ export class SquadScreen {
         featsEntryStack.clearControls();
 
         entries.forEach((entry, index) => {
-            featsEntryStack.addControl(this.createFeatEntryRowUI(index, entry));
+            featsEntryStack.addControl(
+                this.createFeatEntryRowUI(index, entry.name, entry.iconSource),
+            );
         });
 
         const featsScrollbar = this.featsScrollbar;
@@ -176,6 +293,10 @@ export class SquadScreen {
         const rightColumnStack = this.buildRightColumnUI();
         columnStackPanel.addControl(rightColumnStack);
 
+        const partySelectionStack = this.buildPartySelectionUI();
+        panelUI.addControl(partySelectionStack);
+        this.partySelectionEntryStack = partySelectionStack;
+
         const menuBar = this.createMenuBarUI();
         panelUI.addControl(menuBar);
 
@@ -192,11 +313,47 @@ export class SquadScreen {
         leftColumnStack.spacing = this.COLUMN_SPACING;
         leftColumnStack.topInPixels = 32;
 
-        const portraitUI = this.createPortraitUI();
-        leftColumnStack.addControl(portraitUI);
+        const squadAttributesStackPanel = new StackPanel(
+            "ui_squadAttributesStackPanel",
+        );
+        squadAttributesStackPanel.adaptHeightToChildren = true;
+        leftColumnStack.addControl(squadAttributesStackPanel);
 
-        const nameRowUI = this.createNameRowUI();
-        leftColumnStack.addControl(nameRowUI);
+        const squadAttributesHeaderUI = this.createSectionHeaderUI(
+            "ui_squadAttributesHeader",
+            "ATTRIBUTES",
+        );
+        squadAttributesStackPanel.addControl(squadAttributesHeaderUI);
+
+        const GRID_WIDTH = 2;
+        const GRID_HEIGHT_PER_ROW = 24;
+        const squadAttributesGrid = new Grid("ui_squadAttributesGrid");
+        squadAttributesGrid.widthInPixels = this.COLUMN_CONTENT_WIDTH;
+        squadAttributesGrid.heightInPixels =
+            GRID_HEIGHT_PER_ROW *
+            Math.ceil(this.ATTRIBUTE_LABELS.length / GRID_WIDTH);
+        squadAttributesGrid.horizontalAlignment =
+            Control.HORIZONTAL_ALIGNMENT_CENTER;
+        squadAttributesGrid.addColumnDefinition(
+            this.COLUMN_CONTENT_WIDTH / 2 - 1,
+            true,
+        );
+        squadAttributesGrid.addColumnDefinition(
+            this.COLUMN_CONTENT_WIDTH / 2 - 1,
+            true,
+        );
+        squadAttributesGrid.addRowDefinition(GRID_HEIGHT_PER_ROW, true);
+        squadAttributesGrid.addRowDefinition(GRID_HEIGHT_PER_ROW, true);
+        squadAttributesStackPanel.addControl(squadAttributesGrid);
+
+        for (let i = 0; i < this.ATTRIBUTE_LABELS.length; i++) {
+            const attributeRowUI = this.createAttributeRowUI(i);
+            squadAttributesGrid.addControl(
+                attributeRowUI,
+                Math.floor(i / GRID_WIDTH),
+                i % GRID_WIDTH,
+            );
+        }
 
         const statRowStackPanel = new StackPanel("ui_statRowStackPanel");
         leftColumnStack.addControl(statRowStackPanel);
@@ -206,19 +363,26 @@ export class SquadScreen {
             statRowStackPanel.addControl(statRowUI);
         }
 
-        const featsSectionStackPanel = new StackPanel(
-            "ui_featsSectionStackPanel",
+        const squadPowersStackPanel = new StackPanel(
+            "ui_squadPowersStackPanel",
         );
-        leftColumnStack.addControl(featsSectionStackPanel);
+        leftColumnStack.addControl(squadPowersStackPanel);
 
-        const featsSectionHeaderUI = this.createSectionHeaderUI(
-            "ui_squadFeatsHeader",
-            "FEATS",
+        const squadPowersHeaderUI = this.createSectionHeaderUI(
+            "ui_squadPowersHeader",
+            "LOADOUT",
         );
-        featsSectionStackPanel.addControl(featsSectionHeaderUI);
+        squadPowersStackPanel.addControl(squadPowersHeaderUI);
 
-        const featsListUI = this.createFeatsListUI();
-        featsSectionStackPanel.addControl(featsListUI);
+        for (let i = 0; i < this.POWER_LABELS.length; i++) {
+            const labelInfo = this.POWER_LABELS[i];
+            const powerRowUI = this.createPowerSlotRowUI(
+                labelInfo.key,
+                labelInfo.label,
+            );
+            squadPowersStackPanel.addControl(powerRowUI.rowContainer);
+            this.powerLabelTextBlocks.set(labelInfo.key, powerRowUI.labelText);
+        }
 
         return leftColumnStack;
     }
@@ -233,126 +397,76 @@ export class SquadScreen {
         rightColumnStack.spacing = this.COLUMN_SPACING;
         rightColumnStack.topInPixels = 32;
 
-        const squadAttributesStackPanel = new StackPanel(
-            "ui_squadAttributesStackPanel",
+        const featsSectionStackPanel = new StackPanel(
+            "ui_featsSectionStackPanel",
         );
-        rightColumnStack.addControl(squadAttributesStackPanel);
+        rightColumnStack.addControl(featsSectionStackPanel);
 
-        const squadAttributesHeaderUI = this.createSectionHeaderUI(
-            "ui_squadAttributesHeader",
-            "ATTRIBUTES",
+        const featsSectionHeaderUI = this.createSectionHeaderUI(
+            "ui_squadFeatsHeader",
+            "FEATS",
         );
-        squadAttributesStackPanel.addControl(squadAttributesHeaderUI);
+        featsSectionStackPanel.addControl(featsSectionHeaderUI);
 
-        for (let i = 0; i < this.ATTRIBUTE_LABELS.length; i++) {
-            const attributeRowUI = this.createAttributeRowUI(i);
-            squadAttributesStackPanel.addControl(attributeRowUI);
-        }
-
-        const weaponSectionStackPanel = new StackPanel(
-            "ui_weaponSectionStackPanel",
-        );
-        rightColumnStack.addControl(weaponSectionStackPanel);
-
-        const weaponSectionHeaderUI = this.createSectionHeaderUI(
-            "ui_squadWeaponsHeader",
-            "WEAPON",
-        );
-        weaponSectionStackPanel.addControl(weaponSectionHeaderUI);
-
-        const weaponRowUI = this.createSlotRowUI(
-            "ui_squadWeaponRow",
-            "Weapon",
-            0,
-            true,
-        );
-        weaponSectionStackPanel.addControl(weaponRowUI.rowContainer);
-
-        const powerSectionStackPanel = new StackPanel(
-            "ui_powerSectionStackPanel",
-        );
-        rightColumnStack.addControl(powerSectionStackPanel);
-
-        const powerSectionHeaderUI = this.createSectionHeaderUI(
-            "ui_squadPowersHeader",
-            "POWERS",
-        );
-        powerSectionStackPanel.addControl(powerSectionHeaderUI);
-
-        for (let i = 0; i < 3; i++) {
-            const powerRowUI = this.createSlotRowUI(
-                `ui_squadWeaponRow_${i}`,
-                "Power",
-                i * 24,
-                false,
-            );
-            powerSectionStackPanel.addControl(powerRowUI.rowContainer);
-        }
-
-        const equipmentSectionStackPanel = new StackPanel(
-            "ui_equipmentSectionStackPanel",
-        );
-        rightColumnStack.addControl(equipmentSectionStackPanel);
-
-        const squadEquipmentHeaderUI = this.createSectionHeaderUI(
-            "ui_squadEquipmentHeader",
-            "EQUIPMENT",
-        );
-        equipmentSectionStackPanel.addControl(squadEquipmentHeaderUI);
-
-        for (let i = 0; i < 4; i++) {
-            const equipmentRowUI = this.createSlotRowUI(
-                `ui_squadEquipmentRow_${i}`,
-                "Equipment",
-                i * 24,
-                true,
-            );
-            equipmentSectionStackPanel.addControl(equipmentRowUI.rowContainer);
-            this.equipmentLabelTextBlocks.push(equipmentRowUI.labelText);
-        }
+        const featsListUI = this.createFeatsListUI();
+        featsSectionStackPanel.addControl(featsListUI);
 
         return rightColumnStack;
     }
 
-    private createPortraitUI(): Container {
-        const portraitUI = new Rectangle("ui_squadPortrait");
-        portraitUI.widthInPixels = 120;
-        portraitUI.heightInPixels = 120;
-        portraitUI.background = Themes.primary3;
-        portraitUI.color = Themes.primary1;
-        portraitUI.thickness = 1;
-        portraitUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-        portraitUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    private buildPartySelectionUI(): StackPanel {
+        const partySelectionEntryStack = new StackPanel(
+            "ui_partyInfoEntryStack",
+        );
+        partySelectionEntryStack.heightInPixels = 88;
+        partySelectionEntryStack.adaptWidthToChildren = true;
+        partySelectionEntryStack.isVertical = false;
+        partySelectionEntryStack.clipContent = false;
+        partySelectionEntryStack.spacing = 8;
+        partySelectionEntryStack.topInPixels = -32;
+        partySelectionEntryStack.verticalAlignment =
+            Control.VERTICAL_ALIGNMENT_BOTTOM;
 
-        this.portraitImage = new Image("ui_squadPortraitImage", "");
-        this.portraitImage.width = 1;
-        this.portraitImage.height = 1;
-        portraitUI.addControl(this.portraitImage);
-
-        return portraitUI;
+        return partySelectionEntryStack;
     }
 
-    private createNameRowUI(): Container {
-        const nameRowUI = new Rectangle("ui_squadNameRow");
-        nameRowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH;
-        nameRowUI.heightInPixels = 24;
-        nameRowUI.background = Themes.primary3;
-        nameRowUI.color = Themes.primary1;
-        nameRowUI.thickness = 1;
-        nameRowUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-        nameRowUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    private createPortraitUI(
+        entityId: number,
+        spriteSrc: string,
+    ): { root: Container; portrait: Image; highlight: Rectangle } {
+        const rootContainer = new Container();
+        rootContainer.widthInPixels = 80;
+        rootContainer.heightInPixels = 80;
+        rootContainer.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+        rootContainer.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+        rootContainer.clipContent = false;
 
-        this.nameText = new TextBlock("ui_squadNameText", "");
-        this.nameText.width = 1;
-        this.nameText.height = 1;
-        this.nameText.color = Themes.neutral2;
-        this.nameText.style = Themes.typography.bodyText;
-        this.nameText.textHorizontalAlignment =
-            Control.HORIZONTAL_ALIGNMENT_CENTER;
-        this.nameText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
-        nameRowUI.addControl(this.nameText);
+        const highlightUI = new Rectangle("ui_portraitHighlightUI_" + entityId);
+        highlightUI.widthInPixels = 88;
+        highlightUI.heightInPixels = 88;
+        highlightUI.thickness = 0;
+        highlightUI.color = Themes.primary2;
+        highlightUI.background = "";
+        highlightUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        highlightUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+        rootContainer.addControl(highlightUI);
 
-        return nameRowUI;
+        const portraitUI = new Image("ui_portraitUI_" + entityId, spriteSrc);
+        portraitUI.widthInPixels = 80;
+        portraitUI.heightInPixels = 80;
+        portraitUI.highlightColor = "";
+        portraitUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        portraitUI.detectPointerOnOpaqueOnly = true;
+        portraitUI.onPointerClickObservable.add(() => {
+            this.setSelectedPlayer(entityId);
+        });
+        rootContainer.addControl(portraitUI);
+
+        return {
+            root: rootContainer,
+            portrait: portraitUI,
+            highlight: highlightUI,
+        };
     }
 
     private createStatRowUI(statIndex: number): StackPanel {
@@ -376,11 +490,11 @@ export class SquadScreen {
 
         const statLabelText = new TextBlock(
             `ui_squadStatLabelText_${statIndex}`,
-            this.STAT_LABELS[statIndex],
+            this.STAT_LABELS[statIndex].label,
         );
         statLabelText.width = 1;
         statLabelText.height = 1;
-        statLabelText.color = Themes.neutral2;
+        statLabelText.color = this.STAT_LABELS[statIndex].color;
         statLabelText.style = Themes.typography.header4;
         statLabelText.textHorizontalAlignment =
             Control.HORIZONTAL_ALIGNMENT_CENTER;
@@ -399,7 +513,7 @@ export class SquadScreen {
 
         const statValueText = new TextBlock(
             `ui_squadStatValueText_${statIndex}`,
-            this.STAT_LABELS[statIndex],
+            `0 / 0`,
         );
         statValueText.width = 1;
         statValueText.height = 1;
@@ -414,7 +528,11 @@ export class SquadScreen {
         return statRowUI;
     }
 
-    private createSectionHeaderUI(name: string, labelText: string): Container {
+    private createSectionHeaderUI(
+        name: string,
+        labelText: string,
+        height?: number,
+    ): Container {
         const headerUI = new Rectangle(name);
         headerUI.widthInPixels = this.COLUMN_CONTENT_WIDTH;
         headerUI.heightInPixels = 24;
@@ -441,18 +559,14 @@ export class SquadScreen {
         const attributeRowUI = new StackPanel(
             `ui_squadAttributeRow_${attributeIndex}`,
         );
-        attributeRowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH;
+        attributeRowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH / 2;
         attributeRowUI.heightInPixels = 24;
         attributeRowUI.isVertical = false;
-        attributeRowUI.horizontalAlignment =
-            Control.HORIZONTAL_ALIGNMENT_CENTER;
-        attributeRowUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-        attributeRowUI.topInPixels = attributeIndex * 24;
 
         const attributeLabelUI = new Rectangle(
             `ui_squadAttributeLabel_${attributeIndex}`,
         );
-        attributeLabelUI.widthInPixels = 160;
+        attributeLabelUI.widthInPixels = 80;
         attributeLabelUI.heightInPixels = 24;
         attributeLabelUI.background = Themes.primary3;
         attributeLabelUI.color = Themes.primary1;
@@ -463,8 +577,8 @@ export class SquadScreen {
         attributeRowUI.addControl(attributeLabelUI);
 
         const attributeLabelText = new TextBlock(
-            `ui_squadAttributeLabelText_${attributeIndex}`,
-            this.ATTRIBUTE_LABELS[attributeIndex],
+            `ui_squadAttributeLabelText_${this.ATTRIBUTE_LABELS[attributeIndex].attribute}`,
+            this.ATTRIBUTE_LABELS[attributeIndex].label,
         );
         attributeLabelText.width = 1;
         attributeLabelText.height = 1;
@@ -479,7 +593,7 @@ export class SquadScreen {
         const attributeValueUI = new Rectangle(
             `ui_squadAttributeValue_${attributeIndex}`,
         );
-        attributeValueUI.widthInPixels = 100;
+        attributeValueUI.widthInPixels = 50;
         attributeValueUI.heightInPixels = 24;
         attributeValueUI.background = Themes.primary3;
         attributeValueUI.color = Themes.primary1;
@@ -507,60 +621,73 @@ export class SquadScreen {
         return attributeRowUI;
     }
 
-    private createSlotRowUI(
+    private createPowerSlotRowUI(
         name: string,
         label: string,
         topInPixels: number = 0,
         hasButton: boolean = false,
     ): SquadSlotRowUI {
-        const rowUI = new Rectangle(name);
-        rowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH;
-        rowUI.heightInPixels = 24;
-        rowUI.background = Themes.primary3;
-        rowUI.color = Themes.primary1;
-        rowUI.thickness = 1;
-        rowUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-        rowUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-        rowUI.topInPixels = topInPixels;
+        const rowBackground = new Rectangle(name);
+        rowBackground.widthInPixels = this.COLUMN_CONTENT_WIDTH;
+        rowBackground.heightInPixels = 24;
+        rowBackground.background = Themes.primary3;
+        rowBackground.color = Themes.primary1;
+        rowBackground.thickness = 1;
+        rowBackground.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+        rowBackground.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        rowBackground.topInPixels = topInPixels;
 
-        const rowLabelText = new TextBlock(`${name}Text`, label);
-        rowLabelText.width = 1;
+        const rowStack = new StackPanel(`${name}StackPanel`);
+        rowStack.isVertical = false;
+        rowBackground.addControl(rowStack);
+
+        const rowLabel = new TextBlock(`${name}Label`, label);
+        rowLabel.widthInPixels = 100;
+        rowLabel.height = 1;
+        rowLabel.color = Themes.neutral2;
+        rowLabel.style = Themes.typography.header4;
+        rowLabel.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        rowLabel.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        rowStack.addControl(rowLabel);
+
+        const rowLabelText = new TextBlock(`${name}Text`, "");
+        rowLabelText.widthInPixels = 140;
         rowLabelText.height = 1;
         rowLabelText.color = Themes.neutral2;
-        rowLabelText.style = Themes.typography.header4;
+        rowLabelText.style = Themes.typography.bodyText;
         rowLabelText.textHorizontalAlignment =
-            Control.HORIZONTAL_ALIGNMENT_CENTER;
+            Control.HORIZONTAL_ALIGNMENT_LEFT;
         rowLabelText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
-        rowUI.addControl(rowLabelText);
+        rowStack.addControl(rowLabelText);
 
-        const buttonUI = new Rectangle(`${name}Button`);
-        buttonUI.widthInPixels = 24;
-        buttonUI.heightInPixels = 24;
-        buttonUI.background = Themes.primary3;
-        buttonUI.color = Themes.primary1;
-        buttonUI.thickness = 1;
-        buttonUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
-        buttonUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
-        buttonUI.isVisible = hasButton;
+        const iconUI = new Rectangle(`${name}IconUI`);
+        iconUI.widthInPixels = 24;
+        iconUI.heightInPixels = 24;
+        iconUI.background = Themes.primary3;
+        iconUI.color = Themes.primary1;
+        iconUI.thickness = 1;
+        iconUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+        iconUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        iconUI.isVisible = hasButton;
 
-        const buttonIcon = new TextBlock(`${name}ButtonIcon`, "★");
-        buttonIcon.width = 1;
-        buttonIcon.height = 1;
-        buttonIcon.color = Themes.primary2;
-        buttonIcon.fontSize = 16;
-        buttonUI.addControl(buttonIcon);
+        const icon = new TextBlock(`${name}Icon`, "★");
+        icon.width = 1;
+        icon.height = 1;
+        icon.color = Themes.primary2;
+        icon.fontSize = 16;
+        iconUI.addControl(icon);
 
-        rowUI.addControl(buttonUI);
+        rowBackground.addControl(iconUI);
 
         return {
-            rowContainer: rowUI,
+            rowContainer: rowBackground,
             labelText: rowLabelText,
-            buttonUI: buttonUI,
+            buttonUI: iconUI,
         };
     }
 
     private createFeatsListUI(): Container {
-        const featsListHeight = 148;
+        const featsListHeight = 292;
         const featsListUI = new Rectangle("ui_squadFeatsList");
         featsListUI.widthInPixels = this.COLUMN_CONTENT_WIDTH;
         featsListUI.heightInPixels = featsListHeight;
@@ -592,7 +719,7 @@ export class SquadScreen {
         this.featsScrollbar.value = 0;
         featsListUI.addControl(this.featsScrollbar);
 
-        this.setFeatEntries(["X", "X", "X", "X", "X"]);
+        this.setFeatEntries([]);
 
         return featsListUI;
     }
@@ -600,6 +727,7 @@ export class SquadScreen {
     private createFeatEntryRowUI(
         entryIndex: number,
         entryText: string,
+        entryIconSource: string,
     ): Container {
         const entryRowUI = new Rectangle(`ui_squadFeatEntry_${entryIndex}`);
         entryRowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH - 40;
@@ -607,6 +735,13 @@ export class SquadScreen {
         entryRowUI.background = Themes.primary3;
         entryRowUI.color = Themes.primary1;
         entryRowUI.thickness = 1;
+
+        const entryRowStack = new StackPanel(
+            `ui_squadFeatEntryStack_${entryIndex}`,
+        );
+        entryRowStack.widthInPixels = this.COLUMN_CONTENT_WIDTH - 64;
+        entryRowStack.isVertical = false;
+        entryRowUI.addControl(entryRowStack);
 
         const entryLabelText = new TextBlock(
             `ui_squadFeatEntryText_${entryIndex}`,
@@ -617,10 +752,18 @@ export class SquadScreen {
         entryLabelText.color = Themes.neutral2;
         entryLabelText.style = Themes.typography.header4;
         entryLabelText.textHorizontalAlignment =
-            Control.HORIZONTAL_ALIGNMENT_CENTER;
+            Control.HORIZONTAL_ALIGNMENT_LEFT;
         entryLabelText.textVerticalAlignment =
             Control.VERTICAL_ALIGNMENT_CENTER;
-        entryRowUI.addControl(entryLabelText);
+        entryRowStack.addControl(entryLabelText);
+
+        const entryRowIcon = new Image(
+            `ui_squadFeatEntryIcon_${entryIndex}`,
+            `sprites/gui/icons/abilities/${entryIconSource}`,
+        );
+        entryRowIcon.widthInPixels = 24;
+        entryRowIcon.heightInPixels = 24;
+        entryRowStack.addControl(entryRowIcon);
 
         return entryRowUI;
     }
