@@ -16,6 +16,7 @@ import {
 } from "src/modules/ComponentModule";
 import { getGameplayState } from "src/modules/GameStateModule";
 import { AbilityData, LoadoutSlotKey } from "src/types/AbilityTypes";
+import { EntityId } from "bitecs";
 
 interface SquadSlotRowUI {
     rowContainer: Rectangle;
@@ -25,7 +26,7 @@ interface SquadSlotRowUI {
 
 export class SquadScreen {
     private rootContainer: Container;
-    private partyInfoEntryStack: Nullable<StackPanel> = null;
+    private partySelectionEntryStack: Nullable<StackPanel> = null;
 
     private featsEntryStack: Nullable<StackPanel> = null;
     private featsScrollbar: Nullable<ScrollBar> = null;
@@ -33,6 +34,9 @@ export class SquadScreen {
     private statValueTextBlocks: TextBlock[] = [];
     private attributeValueTextBlocks: TextBlock[] = [];
     private powerLabelTextBlocks: Map<LoadoutSlotKey, TextBlock> = new Map();
+    private portraitHighlightUI: Map<EntityId, Rectangle> = new Map();
+
+    private selectedPlayer: EntityId;
 
     private readonly STAT_LABELS = [
         {
@@ -53,12 +57,12 @@ export class SquadScreen {
         { label: "HEART", attribute: "heart" },
     ];
     private readonly POWER_LABELS = [
-        { label: "Mutation", key: LoadoutSlotKey.mutation },
+        { label: "Accessory", key: LoadoutSlotKey.accessory },
         { label: "Weapon", key: LoadoutSlotKey.weapon1 },
         { label: "", key: LoadoutSlotKey.weapon2 },
         { label: "Equipment", key: LoadoutSlotKey.equipment1 },
-        { label: "Equipment", key: LoadoutSlotKey.equipment2 },
-        { label: "Accessory", key: LoadoutSlotKey.accessory },
+        { label: "", key: LoadoutSlotKey.equipment2 },
+        { label: "Mutation", key: LoadoutSlotKey.mutation },
     ];
     private readonly MAX_VISIBLE_FEAT_ENTRIES = 5;
     private readonly SCREEN_WIDTH = 600;
@@ -82,8 +86,7 @@ export class SquadScreen {
         const panelUI = this.createPanelUI();
         this.rootContainer.addControl(panelUI);
 
-        this.setPartyInfoEntryStack();
-        this.rootContainer.addControl(this.partyInfoEntryStack);
+        this.selectedPlayer = -1;
     }
 
     public getRoot(): Container {
@@ -93,50 +96,48 @@ export class SquadScreen {
     public showHide(show: boolean): void {
         this.rootContainer.isVisible = show;
         if (show) {
-            this.setInfo();
+            this.setPartySelection();
+            this.setSelectedPlayer(getGameplayState().playerEntityIds[0]);
         }
     }
 
-    public setInfo() {
-        this.setPartyInfoEntryStack();
-        this.setSelectedPlayer();
-    }
-
-    public setPartyInfoEntryStack() {
-        if (!this.partyInfoEntryStack) {
-            const partyInfoEntryStack = new StackPanel(
-                "ui_partyInfoEntryStack",
-            );
-            partyInfoEntryStack.isVertical = false;
-            partyInfoEntryStack.clipContent = false;
-            partyInfoEntryStack.spacing = 8;
-            partyInfoEntryStack.topInPixels = -88;
-            this.partyInfoEntryStack = partyInfoEntryStack;
+    public setPartySelection() {
+        if (!this.partySelectionEntryStack) {
+            return;
         }
-
-        const playerGuiComponentArray = getPlayerGuiComponentArray();
-        const gameplayState = getGameplayState();
 
         if (
-            this.partyInfoEntryStack.children &&
-            this.partyInfoEntryStack.children.length > 0
+            this.partySelectionEntryStack.children &&
+            this.partySelectionEntryStack.children.length > 0
         ) {
-            this.partyInfoEntryStack.clearControls();
+            this.partySelectionEntryStack.clearControls();
         }
 
-        for (const [eid, entry] of playerGuiComponentArray.entries()) {
-            if (!entry) {
+        const gameplayState = getGameplayState();
+        const actorStateComponentArray = getActorStateComponentArray();
+
+        for (const entityId of gameplayState.playerEntityIds) {
+            if (entityId < 0) {
                 continue;
             }
-            this.partyInfoEntryStack.addControl(entry.getRoot());
-            entry.setSelected(gameplayState.selectedPlayerEID === eid);
+            const actorState = actorStateComponentArray[entityId];
+            const portraitUI = this.createPortraitUI(
+                entityId,
+                `sprites/characters/${actorState.spriteUrl}`,
+            );
+            this.portraitHighlightUI.set(entityId, portraitUI.highlight);
+            this.partySelectionEntryStack.addControl(portraitUI.root);
+            if (this.selectedPlayer === entityId) {
+                portraitUI.highlight.thickness = 8;
+            } else {
+                portraitUI.highlight.thickness = 0;
+            }
         }
     }
 
-    public setSelectedPlayer() {
-        const selectedPlayerEntityId = getGameplayState().selectedPlayerEID;
+    public setSelectedPlayer(entityId: EntityId) {
         const selectedPlayerActorState =
-            getActorStateComponentArray()[selectedPlayerEntityId];
+            getActorStateComponentArray()[entityId];
         for (let i = 0; i < this.STAT_LABELS.length; i++) {
             const attribute =
                 selectedPlayerActorState.attributes[
@@ -171,6 +172,30 @@ export class SquadScreen {
                 this.setPowerEntry(loadoutKey, "-");
             }
         }
+
+        const featEntries = [];
+        for (let featData of selectedPlayerActorState.featData) {
+            featEntries.push({
+                name: featData.name,
+                iconSource: featData.iconURL || "",
+            });
+        }
+
+        this.setFeatEntries(featEntries);
+
+        const previousPortraitHighlight = this.portraitHighlightUI.get(
+            this.selectedPlayer,
+        );
+        if (previousPortraitHighlight) {
+            previousPortraitHighlight.thickness = 0;
+        }
+
+        const newPortraitHighlight = this.portraitHighlightUI.get(entityId);
+        if (newPortraitHighlight) {
+            newPortraitHighlight.thickness = 8;
+        }
+
+        this.selectedPlayer = entityId;
     }
 
     public setStatValue(
@@ -206,7 +231,9 @@ export class SquadScreen {
         }
     }
 
-    public setFeatEntries(entries: string[]): void {
+    public setFeatEntries(
+        entries: { name: string; iconSource: string }[],
+    ): void {
         const featsEntryStack = this.featsEntryStack;
         if (!featsEntryStack) {
             return;
@@ -215,7 +242,9 @@ export class SquadScreen {
         featsEntryStack.clearControls();
 
         entries.forEach((entry, index) => {
-            featsEntryStack.addControl(this.createFeatEntryRowUI(index, entry));
+            featsEntryStack.addControl(
+                this.createFeatEntryRowUI(index, entry.name, entry.iconSource),
+            );
         });
 
         const featsScrollbar = this.featsScrollbar;
@@ -263,6 +292,10 @@ export class SquadScreen {
 
         const rightColumnStack = this.buildRightColumnUI();
         columnStackPanel.addControl(rightColumnStack);
+
+        const partySelectionStack = this.buildPartySelectionUI();
+        panelUI.addControl(partySelectionStack);
+        this.partySelectionEntryStack = partySelectionStack;
 
         const menuBar = this.createMenuBarUI();
         panelUI.addControl(menuBar);
@@ -379,6 +412,61 @@ export class SquadScreen {
         featsSectionStackPanel.addControl(featsListUI);
 
         return rightColumnStack;
+    }
+
+    private buildPartySelectionUI(): StackPanel {
+        const partySelectionEntryStack = new StackPanel(
+            "ui_partyInfoEntryStack",
+        );
+        partySelectionEntryStack.heightInPixels = 88;
+        partySelectionEntryStack.adaptWidthToChildren = true;
+        partySelectionEntryStack.isVertical = false;
+        partySelectionEntryStack.clipContent = false;
+        partySelectionEntryStack.spacing = 8;
+        partySelectionEntryStack.topInPixels = -32;
+        partySelectionEntryStack.verticalAlignment =
+            Control.VERTICAL_ALIGNMENT_BOTTOM;
+
+        return partySelectionEntryStack;
+    }
+
+    private createPortraitUI(
+        entityId: number,
+        spriteSrc: string,
+    ): { root: Container; portrait: Image; highlight: Rectangle } {
+        const rootContainer = new Container();
+        rootContainer.widthInPixels = 80;
+        rootContainer.heightInPixels = 80;
+        rootContainer.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+        rootContainer.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+        rootContainer.clipContent = false;
+
+        const highlightUI = new Rectangle("ui_portraitHighlightUI_" + entityId);
+        highlightUI.widthInPixels = 88;
+        highlightUI.heightInPixels = 88;
+        highlightUI.thickness = 0;
+        highlightUI.color = Themes.primary2;
+        highlightUI.background = "";
+        highlightUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        highlightUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+        rootContainer.addControl(highlightUI);
+
+        const portraitUI = new Image("ui_portraitUI_" + entityId, spriteSrc);
+        portraitUI.widthInPixels = 80;
+        portraitUI.heightInPixels = 80;
+        portraitUI.highlightColor = "";
+        portraitUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+        portraitUI.detectPointerOnOpaqueOnly = true;
+        portraitUI.onPointerClickObservable.add(() => {
+            this.setSelectedPlayer(entityId);
+        });
+        rootContainer.addControl(portraitUI);
+
+        return {
+            root: rootContainer,
+            portrait: portraitUI,
+            highlight: highlightUI,
+        };
     }
 
     private createStatRowUI(statIndex: number): StackPanel {
@@ -639,6 +727,7 @@ export class SquadScreen {
     private createFeatEntryRowUI(
         entryIndex: number,
         entryText: string,
+        entryIconSource: string,
     ): Container {
         const entryRowUI = new Rectangle(`ui_squadFeatEntry_${entryIndex}`);
         entryRowUI.widthInPixels = this.COLUMN_CONTENT_WIDTH - 40;
@@ -646,6 +735,13 @@ export class SquadScreen {
         entryRowUI.background = Themes.primary3;
         entryRowUI.color = Themes.primary1;
         entryRowUI.thickness = 1;
+
+        const entryRowStack = new StackPanel(
+            `ui_squadFeatEntryStack_${entryIndex}`,
+        );
+        entryRowStack.widthInPixels = this.COLUMN_CONTENT_WIDTH - 64;
+        entryRowStack.isVertical = false;
+        entryRowUI.addControl(entryRowStack);
 
         const entryLabelText = new TextBlock(
             `ui_squadFeatEntryText_${entryIndex}`,
@@ -656,10 +752,18 @@ export class SquadScreen {
         entryLabelText.color = Themes.neutral2;
         entryLabelText.style = Themes.typography.header4;
         entryLabelText.textHorizontalAlignment =
-            Control.HORIZONTAL_ALIGNMENT_CENTER;
+            Control.HORIZONTAL_ALIGNMENT_LEFT;
         entryLabelText.textVerticalAlignment =
             Control.VERTICAL_ALIGNMENT_CENTER;
-        entryRowUI.addControl(entryLabelText);
+        entryRowStack.addControl(entryLabelText);
+
+        const entryRowIcon = new Image(
+            `ui_squadFeatEntryIcon_${entryIndex}`,
+            `sprites/gui/icons/abilities/${entryIconSource}`,
+        );
+        entryRowIcon.widthInPixels = 24;
+        entryRowIcon.heightInPixels = 24;
+        entryRowStack.addControl(entryRowIcon);
 
         return entryRowUI;
     }
