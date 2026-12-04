@@ -29,6 +29,9 @@ export function addFloatingTextRenderQueueEntry(
     text: string,
     color: string,
 ) {
+    if (text.length < 1) {
+        return;
+    }
     const renderQueueComponent = getRenderQueueForNewEntry();
     const floatingTextRenderQueueEntry = new RenderQueueEntryFloatingText(
         [targetEntityId],
@@ -86,12 +89,12 @@ export function renderAbilityEffects(props: EffectFunctionProps) {
         abilityContext: props.abilityContext,
     };
 
-    const attackContext =
+    const criticalHitContext =
         props.abilityContext.abilityTargetContexts[props.abilityTargetIndex]
-            .attackContext;
-    if (attackContext && attackContext.attackRollResult !== "hit") {
+            .criticalHitContext;
+    if (criticalHitContext && criticalHitContext.isCriticalHit) {
         const effectFeedbackStyle = EffectFeedbackStyles.get(
-            "attackRoll",
+            "criticalHit",
         ) as EffectFeedbackStyle;
         addEffectFeedbackRenderQueueEntries({
             effectFeedbackStyle,

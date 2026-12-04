@@ -205,9 +205,6 @@ export function runCommand(id: number, line: DialogueLine) {
                 line.vars[1] as string,
             );
             break;
-        case "startcombat":
-            startCombatDialogueCommand(line.vars[0] as string);
-            return;
     }
 
     const nextLineId = id + 1;
@@ -235,11 +232,6 @@ function setNumberVariableDialogueCommand(name: string, value: number) {
 function setSpeakerDialogueCommand(charId: string) {}
 
 function playSoundDialogueCommand(soundUrl: string) {}
-
-function startCombatDialogueCommand(encounterId: string) {
-    endDialogue(false);
-    startCombat(encounterId);
-}
 
 export function initSemantics() {
     const dialogueState = getDialogueState();

@@ -1,7 +1,7 @@
 import { inject } from "tsyringe";
 import GameSystem from "src/systems/GameSystem";
 import { query } from "bitecs";
-import PlayerGUIComponent from "src/components/PlayerGUIComponent.1";
+import PlayerGUIComponent from "src/components/PlayerGUIComponent";
 import ActorStateComponent from "src/components/ActorStateComponent";
 import EnemyGUIComponent from "src/components/EnemyGUIComponent";
 import { GameScene } from "src/scenes/GameScene";
