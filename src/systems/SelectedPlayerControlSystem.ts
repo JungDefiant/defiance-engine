@@ -22,7 +22,7 @@ export default class SelectedPlayerControlSystem implements GameSystem {
             return;
         }
 
-        const selectedEid = gameplayState.selectedPlayerEID;
+        const selectedEid = gameplayState.selectedPlayerEntityId;
         const actorStateComponentArray = getActorStateComponentArray();
         const selectedActorState = actorStateComponentArray[selectedEid];
         if (!selectedActorState || selectedActorState.isDefeated) {

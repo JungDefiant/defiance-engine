@@ -11,6 +11,8 @@ import { Nullable, Vector2, Vector3 } from "@babylonjs/core";
 import { MapNode } from "src/types/UserInterfaceTypes";
 import { getPublicRoot } from "src/modules/Utils";
 import { ENV_HEIGHT, ENV_WIDTH } from "src/modules/EnvironmentModule";
+import { getActorPosition } from "src/modules/Collision3DModule";
+import { getGameplayState } from "src/modules/GameStateModule";
 
 export class MapScreen implements GameScreen {
     private rootContainer: Container;
@@ -22,6 +24,8 @@ export class MapScreen implements GameScreen {
 
     private readonly SCREEN_WIDTH = 600;
     private readonly SCREEN_HEIGHT = 480;
+    private readonly MAP_PANEL_WIDTH = 480;
+    private readonly MAP_PANEL_HEIGHT = 320;
 
     public constructor() {
         this.rootContainer = this.createMapUI();
@@ -33,6 +37,21 @@ export class MapScreen implements GameScreen {
 
     public showHide(show: boolean): void {
         this.rootContainer.isVisible = show;
+
+        // TEST CODE
+        // this.setMap("map_test", "TEST MAP", [
+        //     {
+        //         name: "Node 1",
+        //         mapPosition: new Vector3(-20, 0, 20),
+        //         iconSource: "icon_mapnode",
+        //     },
+        //     {
+        //         name: "Node 2",
+        //         mapPosition: new Vector3(20, 0, -20),
+        //         iconSource: "icon_mapnode",
+        //     },
+        // ]);
+        //
     }
 
     public setMap(
@@ -41,7 +60,7 @@ export class MapScreen implements GameScreen {
         mapNodes: MapNode[],
     ) {
         if (this.mapImage) {
-            this.mapImage.source = mapImageSource;
+            this.mapImage.source = `${getPublicRoot()}/sprites/gui/maps/${mapImageSource}.png`;
         }
 
         if (this.mapNameText) {
@@ -53,6 +72,7 @@ export class MapScreen implements GameScreen {
 
     public setMapNodes(mapNodes: MapNode[]) {
         if (!this.mapPanel) {
+            console.error("NO MAP PANEL");
             return;
         }
 
@@ -62,53 +82,84 @@ export class MapScreen implements GameScreen {
         this.mapNodes.clear();
 
         for (const node of mapNodes) {
-            const MAP_NODE_SIZE = 16;
-            const newMapNode = new Container(
-                `node_${node.name.trim().toLowerCase()}`,
-            );
-            newMapNode.widthInPixels = MAP_NODE_SIZE;
-            newMapNode.heightInPixels = MAP_NODE_SIZE;
-            const projectedPosition2D = this.translate3dPositionTo2dProjection(
-                node.position,
-            );
-            newMapNode.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-            newMapNode.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
-            newMapNode.leftInPixels = projectedPosition2D.x - MAP_NODE_SIZE / 2;
-            newMapNode.topInPixels = projectedPosition2D.y - MAP_NODE_SIZE / 2;
+            const newMapNode = this.createMapNodeIcon(node);
+            this.mapPanel.addControl(newMapNode);
+            this.mapNodes.set(node.name, newMapNode);
+        }
 
-            const thisNodeNameText = this.nodeNameText;
-            const newMapNodeIcon = new Image(
-                `node_${node.name.trim().toLowerCase()}Icon`,
-            );
-            newMapNodeIcon.width = 1;
-            newMapNodeIcon.height = 1;
-            newMapNodeIcon.onPointerEnterObservable.add(() => {
-                if (thisNodeNameText) {
-                    thisNodeNameText.text = node.name;
-                }
-
-                newMapNodeIcon.width = 1.2;
-                newMapNodeIcon.height = 1.2;
-            });
-            newMapNodeIcon.onPointerOutObservable.add(() => {
-                if (thisNodeNameText) {
-                    thisNodeNameText.text = "";
-                }
-
-                newMapNodeIcon.width = 1;
-                newMapNodeIcon.height = 1;
-            });
-
+        const selectedPlayerEntityID =
+            getGameplayState().selectedPlayerEntityId;
+        const squadPosition = getActorPosition(selectedPlayerEntityID);
+        if (squadPosition) {
+            const playerNodeInfo = {
+                name: "Squad",
+                mapPosition: getActorPosition(selectedPlayerEntityID),
+                iconSource: "icon_party",
+            } as MapNode;
+            const newMapNode = this.createMapNodeIcon(playerNodeInfo);
+            this.mapNodes.set("Squad", newMapNode);
             this.mapPanel.addControl(newMapNode);
         }
     }
 
+    private createMapNodeIcon(node: MapNode) {
+        const MAP_NODE_SIZE = 24;
+        const MAP_NODE_SIZE_HOVER = 32;
+        const newMapNode = new Container(
+            `node_${node.name.replace(/\s/g, "").toLowerCase()}`,
+        );
+        newMapNode.widthInPixels = MAP_NODE_SIZE;
+        newMapNode.heightInPixels = MAP_NODE_SIZE;
+        const projectedPosition2D = this.translate3dPositionTo2dProjection(
+            node.mapPosition,
+        );
+        newMapNode.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        newMapNode.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        newMapNode.leftInPixels = projectedPosition2D.x - MAP_NODE_SIZE / 2;
+        newMapNode.topInPixels = projectedPosition2D.y - MAP_NODE_SIZE / 2;
+        newMapNode.zIndex = 9999;
+
+        const thisNodeNameText = this.nodeNameText;
+        const newMapNodeIcon = new Image(
+            `node_${node.name.trim().toLowerCase()}Icon`,
+            `${getPublicRoot()}/sprites/gui/icons/${node.iconSource}.png`,
+        );
+        newMapNodeIcon.width = 1;
+        newMapNodeIcon.height = 1;
+        newMapNodeIcon.onPointerEnterObservable.add(() => {
+            if (thisNodeNameText) {
+                thisNodeNameText.text = node.name;
+            }
+
+            newMapNode.widthInPixels = MAP_NODE_SIZE_HOVER;
+            newMapNode.heightInPixels = MAP_NODE_SIZE_HOVER;
+            newMapNode.leftInPixels =
+                projectedPosition2D.x - MAP_NODE_SIZE_HOVER / 2;
+            newMapNode.topInPixels =
+                projectedPosition2D.y - MAP_NODE_SIZE_HOVER / 2;
+        });
+        newMapNodeIcon.onPointerOutObservable.add(() => {
+            if (thisNodeNameText) {
+                thisNodeNameText.text = "";
+            }
+
+            newMapNode.widthInPixels = MAP_NODE_SIZE;
+            newMapNode.heightInPixels = MAP_NODE_SIZE;
+            newMapNode.leftInPixels = projectedPosition2D.x - MAP_NODE_SIZE / 2;
+            newMapNode.topInPixels = projectedPosition2D.y - MAP_NODE_SIZE / 2;
+        });
+        newMapNode.addControl(newMapNodeIcon);
+
+        return newMapNode;
+    }
+
     private translate3dPositionTo2dProjection(position: Vector3) {
-        const boundsX = ENV_WIDTH / 2;
-        const boundsZ = ENV_HEIGHT / 2;
-        const ux = (position.x + boundsX) / (boundsX + boundsX);
-        const vz = (boundsZ - position.z) / (boundsZ + boundsZ);
-        return new Vector2(ux, vz);
+        const normalizedX = (ENV_WIDTH / 2 - position.x) / ENV_WIDTH;
+        const normalizedZ = (position.z + ENV_HEIGHT / 2) / ENV_HEIGHT;
+        return new Vector2(
+            normalizedX * this.MAP_PANEL_WIDTH,
+            normalizedZ * this.MAP_PANEL_HEIGHT,
+        );
     }
 
     private createMapUI(): Container {
@@ -132,7 +183,7 @@ export class MapScreen implements GameScreen {
         mapNameLabel.topInPixels = 32;
         panelUI.addControl(mapNameLabel);
 
-        const mapNameText = new TextBlock("ui_mapNameText", "AREA");
+        const mapNameText = new TextBlock("ui_mapNameText", "");
         mapNameText.color = Themes.neutral2;
         mapNameText.style = Themes.typography.header3;
         mapNameLabel.addControl(mapNameText);
@@ -148,26 +199,24 @@ export class MapScreen implements GameScreen {
         nodeNameLabel.topInPixels = -32;
         panelUI.addControl(nodeNameLabel);
 
-        const nodeNameText = new TextBlock("ui_nodeNameText", "NODE");
+        const nodeNameText = new TextBlock("ui_nodeNameText", "");
         nodeNameText.color = Themes.neutral2;
         nodeNameText.style = Themes.typography.header4;
         nodeNameLabel.addControl(nodeNameText);
         this.nodeNameText = nodeNameText;
 
         const mapPanelUI = new Rectangle("ui_mapPanelUI");
-        mapPanelUI.widthInPixels = 480;
-        mapPanelUI.heightInPixels = 320;
+        mapPanelUI.widthInPixels = this.MAP_PANEL_WIDTH;
+        mapPanelUI.heightInPixels = this.MAP_PANEL_HEIGHT;
         mapPanelUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
         panelUI.addControl(mapPanelUI);
         this.mapPanel = mapPanelUI;
 
-        const mapImageUI = new Image(
-            "ui_mapPanelImage",
-            `${getPublicRoot()}/sprites/gui/maps/${"map_test"}.png`,
-        );
-        mapImageUI.widthInPixels = 480;
-        mapImageUI.heightInPixels = 320;
+        const mapImageUI = new Image("ui_mapPanelImage");
+        mapImageUI.widthInPixels = this.MAP_PANEL_WIDTH;
+        mapImageUI.heightInPixels = this.MAP_PANEL_HEIGHT;
         mapPanelUI.addControl(mapImageUI);
+        this.mapImage = mapImageUI;
 
         return panelUI;
     }

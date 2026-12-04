@@ -10,7 +10,7 @@ export interface MiniMapInfo {
 
 export interface MapNode {
     name: string;
-    position: Vector3;
+    mapPosition: Vector3;
     iconSource: string;
 }
 

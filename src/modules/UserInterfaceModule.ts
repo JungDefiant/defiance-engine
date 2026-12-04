@@ -295,7 +295,7 @@ export function updateTargetHighlight(): void {
     const actorStateComponentArray = getActorStateComponentArray();
 
     const targetEid =
-        actorStateComponentArray[gameplayState.selectedPlayerEID]
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId]
             .currentTargetEntityId;
     let targetHighlightMesh = userInterfaceState.targetHighlightMesh;
 

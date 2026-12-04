@@ -11,6 +11,7 @@ import { SquadScreen } from "./SquadScreen";
 import { MapScreen } from "./MapScreen";
 import { GameScreen } from "./GameScreen";
 import { getPublicRoot } from "src/modules/Utils";
+import { Vector3 } from "@babylonjs/core";
 
 enum ScreenPanelId {
     SquadScreen = "SquadScreen",

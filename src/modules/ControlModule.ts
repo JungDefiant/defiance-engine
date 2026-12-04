@@ -83,7 +83,7 @@ function startPlayerAction(actionSlotKey: LoadoutSlotKey) {
     if (controlState.controlPauseSet.size > 0) {
         return;
     }
-    beginActionTargeting(gameplayState.selectedPlayerEID, actionSlotKey);
+    beginActionTargeting(gameplayState.selectedPlayerEntityId, actionSlotKey);
 }
 
 function registerPowerKeyBindings(
@@ -151,7 +151,7 @@ function getSwitchPlayerFunction(
         }
         const currentSelectedPlayerEntityIdIndex =
             gameplayState.playerEntityIds.findIndex(
-                (x) => x === gameplayState.selectedPlayerEID,
+                (x) => x === gameplayState.selectedPlayerEntityId,
             );
         const newSelectedPlayerEntityIdIndex =
             (currentSelectedPlayerEntityIdIndex +
@@ -210,7 +210,7 @@ export function resetExploreModeActionManager() {
     const gameplayState = getGameplayState();
     const actorStateComponentArray = getActorStateComponentArray();
     const actorState =
-        actorStateComponentArray[gameplayState.selectedPlayerEID];
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId];
     if (actorState) {
         userInterfaceState.actionBarHUD.setActionBar(actorState);
     }
@@ -304,7 +304,7 @@ export function resetCombatModeActionManager() {
     const gameplayState = getGameplayState();
     const actorStateComponentArray = getActorStateComponentArray();
     const actorState =
-        actorStateComponentArray[gameplayState.selectedPlayerEID];
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId];
     if (actorState) {
         userInterfaceState.actionBarHUD.setActionBar(actorState);
     }
