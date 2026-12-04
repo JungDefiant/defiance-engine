@@ -8,6 +8,7 @@ import MessageDisplay from "src/gui/MessageDisplay";
 import PartyInfoHUD from "src/gui/PartyInfoHUD";
 import { GameOverScreen } from "src/gui/screens/GameOverScreen";
 import { ModalScreen } from "src/gui/screens/ModalScreen";
+import { PauseScreen } from "src/gui/screens/PauseScreen";
 import { SquadScreen } from "src/gui/screens/SquadScreen";
 import { TacticalPauseScreen } from "src/gui/screens/TacticalPauseScreen";
 import { LoadedModalJson } from "src/types/GameTypes";
@@ -24,7 +25,7 @@ export default class UserInterfaceState {
     public readonly tacticalPauseScreen: TacticalPauseScreen;
     public readonly modalScreen: ModalScreen;
     public readonly gameOverScreen: GameOverScreen;
-    public readonly squadScreen: SquadScreen;
+    public readonly pauseScreen: PauseScreen;
     public readonly modalMap: Map<string, LoadedModalJson> = new Map();
     public targetHighlightMesh: Nullable<Mesh> = null;
 
@@ -40,7 +41,7 @@ export default class UserInterfaceState {
         this.modalScreen = newProps.modalScreen;
         this.tacticalPauseScreen = newProps.tacticalPauseScreen;
         this.gameOverScreen = newProps.gameOverScreen;
-        this.squadScreen = newProps.squadScreen;
+        this.pauseScreen = newProps.pauseScreen;
     }
 }
 
@@ -56,5 +57,5 @@ export interface UserInterfaceStateProps {
     readonly tacticalPauseScreen: TacticalPauseScreen;
     readonly modalScreen: ModalScreen;
     readonly gameOverScreen: GameOverScreen;
-    readonly squadScreen: SquadScreen;
+    readonly pauseScreen: PauseScreen;
 }

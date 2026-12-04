@@ -370,7 +370,7 @@ export function createSceneCamera(scene: GameScene): void {
 }
 
 function navigateSelectedPlayerToPosition(destination: Vector3): void {
-    const selectedPlayerEID = getGameplayState().selectedPlayerEID;
+    const selectedPlayerEID = getGameplayState().selectedPlayerEntityId;
     const selectedNavigation = getActorNavigation(selectedPlayerEID);
     const selectedActorState = getActorStateComponentArray()[selectedPlayerEID];
     if (!selectedNavigation || !selectedActorState) {
@@ -467,7 +467,7 @@ function registerScenePointerBindings(
             const gameplayState = getGameplayState();
             const actorStateComponentArray = getActorStateComponentArray();
             const selectedActorState =
-                actorStateComponentArray[gameplayState.selectedPlayerEID];
+                actorStateComponentArray[gameplayState.selectedPlayerEntityId];
             const enemyPick = scene.pick(
                 scene.pointerX,
                 scene.pointerY,

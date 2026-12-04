@@ -11,7 +11,8 @@ import { ACTOR_GROUND_Y } from "src/constants/GeneralConstants";
 import { registerNavigationObstacle } from "./ActorNavigationModule";
 import { VISIBILITY_OBSTACLE_METADATA_KEY } from "src/constants/RenderConstants";
 
-const ENV_SIZE = 88;
+export const ENV_WIDTH = 132;
+export const ENV_HEIGHT = 88;
 const WALL_HEIGHT = 6;
 const WALL_THICKNESS = 2;
 const PILLAR_DIAMETER = 2;
@@ -29,9 +30,9 @@ function createFloor(gameScene: GameScene): void {
     const floor = MeshBuilder.CreateBox(
         "env_floor",
         {
-            width: ENV_SIZE,
+            width: ENV_WIDTH,
             height: 0.5,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
         gameScene,
     );
@@ -49,33 +50,34 @@ function createWalls(gameScene: GameScene): void {
         "mat_env_wall",
         Color3.FromHexString(Themes.primary1),
     );
-    const halfSize = ENV_SIZE / 2;
+    const halfSizeWidth = ENV_WIDTH / 2;
+    const halfSizeHeight = ENV_HEIGHT / 2;
     const wallY = ACTOR_GROUND_Y + WALL_HEIGHT / 2;
 
     const wallSpecs = [
         {
             name: "env_wall_north",
-            position: new Vector3(0, wallY, -halfSize),
-            width: ENV_SIZE,
+            position: new Vector3(0, wallY, -halfSizeHeight),
+            width: ENV_WIDTH,
             depth: WALL_THICKNESS,
         },
         {
             name: "env_wall_south",
-            position: new Vector3(0, wallY, halfSize),
-            width: ENV_SIZE,
+            position: new Vector3(0, wallY, halfSizeHeight),
+            width: ENV_WIDTH,
             depth: WALL_THICKNESS,
         },
         {
             name: "env_wall_west",
-            position: new Vector3(-halfSize, wallY, 0),
+            position: new Vector3(-halfSizeWidth, wallY, 0),
             width: WALL_THICKNESS,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
         {
             name: "env_wall_east",
-            position: new Vector3(halfSize, wallY, 0),
+            position: new Vector3(halfSizeWidth, wallY, 0),
             width: WALL_THICKNESS,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
     ];
 

@@ -29,7 +29,7 @@ export async function loadStartingPlayerParty() {
     }
 
     gameplayState.playerEntityIds = playerEntityIds;
-    gameplayState.selectedPlayerEID = playerEntityIds[0];
+    gameplayState.selectedPlayerEntityId = playerEntityIds[0];
     userInterfaceState.partyInfoHud.setPartyInfoEntryStack();
 }
 
@@ -72,9 +72,9 @@ export function setSelectedCharacter(
 
     const playerGuiComponentArray = getPlayerGuiComponentArray();
 
-    gameplayState.selectedPlayerEID = entityId;
+    gameplayState.selectedPlayerEntityId = entityId;
     playerGuiComponentArray.forEach((gui, entityId) => {
-        if (entityId === gameplayState.selectedPlayerEID) {
+        if (entityId === gameplayState.selectedPlayerEntityId) {
             gui.setSelected(true);
         } else {
             gui.setSelected(false);

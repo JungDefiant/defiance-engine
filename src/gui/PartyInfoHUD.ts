@@ -45,7 +45,7 @@ export default class PartyInfoHUD implements IHUD {
                 continue;
             }
             this.partyInfoEntryStack.addControl(entry.getRoot());
-            entry.setSelected(gameplayState.selectedPlayerEID === eid);
+            entry.setSelected(gameplayState.selectedPlayerEntityId === eid);
         }
 
         this.rootContainer.addControl(this.partyInfoEntryStack);

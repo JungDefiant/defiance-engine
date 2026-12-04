@@ -39,7 +39,7 @@ export default class PartyFollowSystem implements GameSystem {
             return;
         }
 
-        const leaderEntityId = gameplayState.selectedPlayerEID;
+        const leaderEntityId = gameplayState.selectedPlayerEntityId;
         const leaderNavigation = getActorNavigation(leaderEntityId);
 
         if (!leaderNavigation) {
