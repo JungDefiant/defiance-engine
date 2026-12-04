@@ -14,7 +14,7 @@ export interface MapNode {
     iconSource: string;
 }
 
-export type EffectFeedbackType = "attackRoll" | "damage" | "healing" | "surge";
+export type EffectFeedbackType = "criticalHit" | "damage" | "healing" | "surge";
 
 export interface EffectFeedbackStyle {
     floatingTextColor: string;
@@ -27,37 +27,22 @@ export const EffectFeedbackStyles = new Map<
     EffectFeedbackStyle
 >([
     [
-        "attackRoll",
+        "criticalHit",
         {
             floatingTextColor: Themes.secondary2,
             floatingText: (context: EffectFeedbackContext) => {
-                const attackContext =
-                    context.abilityContext.abilityTargetContexts[
-                        context.targetEntityId
-                    ].attackContext;
-                if (
-                    !attackContext ||
-                    attackContext.attackRollResult === "hit"
-                ) {
-                    return "";
-                }
-
-                return `${attackContext.attackRollResult.toUpperCase()}!`;
+                return "";
             },
             combatLogText: (context: EffectFeedbackContext) => {
                 const attackContext =
                     context.abilityContext.abilityTargetContexts[
                         context.targetEntityId
-                    ].attackContext;
-                if (
-                    !attackContext ||
-                    attackContext.attackRollResult === "hit"
-                ) {
+                    ].criticalHitContext;
+                if (!attackContext || !attackContext.isCriticalHit) {
                     return "";
                 }
 
-                const attackRollResultFeedback = `${String(attackContext.attackRollResult).charAt(0).toUpperCase()}${String(attackContext.attackRollResult).slice(1)}`;
-                return `inflicts a ${attackRollResultFeedback}!`;
+                return `inflicts a Critical Hit!`;
             },
         },
     ],

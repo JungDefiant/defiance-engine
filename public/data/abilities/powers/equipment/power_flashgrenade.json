@@ -25,11 +25,14 @@
 		"range": 1200,
 		"radius": 200
 	},
+	"criticalChance": 5,
+    "criticalBonus": 10,
 	"effectData": [
 		{
 			"id": "damage",
 			"variables": {
-				"baseDamage": 24
+				"minDamage": 2,
+				"maxDamage": 6
 			}
 		}
 	]

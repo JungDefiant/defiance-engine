@@ -1,8 +1,6 @@
 import { EntityId } from "bitecs";
 import { AbilityDescriptor, EffectData } from "./AbilityTypes";
 
-export type AttackRollResult = "hit" | "crit" | "graze";
-
 export interface AbilityContext {
     abilityName: string;
     target: string;
@@ -10,13 +8,15 @@ export interface AbilityContext {
     effects: EffectData[];
     abilityTargetContexts: AbilityTargetContext[];
     actionContext?: ActionContext;
+    keyAttribute?: string;
 }
 
 export interface AbilityTargetContext {
-    attackContext?: AttackContext;
+    effectModifierContext?: EffectModifierContext;
     damageContext?: DamageContext;
     healingContext?: HealingContext;
     statusEffectContexts?: Map<string, StatusEffectContext>;
+    criticalHitContext?: CriticalHitContext;
 }
 
 export interface EffectFeedbackContext {
@@ -33,13 +33,23 @@ export interface ActionContext {
     recovery: number;
 }
 
-export interface AttackContext {
-    attackRoll: number;
-    attackRollResult: AttackRollResult;
+export interface CriticalHitContext {
+    criticalHitRoll: number;
+    isCriticalHit: boolean;
+    criticalChance: number;
+    criticalBonus: number;
+}
+
+export interface EffectModifierContext {
+    keyAttribute: string;
+    totalOffense: number;
+    totalEffectModifier: number;
 }
 
 export interface DamageContext {
-    baseDamage: number;
+    minimumDamage: number;
+    maximumDamage: number;
+    extraDamage: number;
     totalDamage: number;
     damageMultiplier: number;
 }

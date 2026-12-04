@@ -20,11 +20,14 @@
 		"type": "direct",
 		"range": 150
 	},
+	"criticalChance": 5,
+    "criticalBonus": 20,
 	"effectData": [
 		{
 			"id": "damage",
 			"variables": {
-				"baseDamage": 4
+				"minDamage": 2,
+				"maxDamage": 6
 			}
 		}
 	]

@@ -28,8 +28,10 @@ import { AbilityContext } from "src/types/ContextTypes";
 import {
     applyAbilityEffects,
     calculateAbilityEffects,
+    calculateEffectModifier,
     calculateTotalAttributeValue,
-    performAttackRoll,
+    checkCriticalHit,
+    triggerFeatEffects,
 } from "./EffectModule";
 import {
     renderAbilityEffects,
@@ -288,9 +290,20 @@ export function applyActionEffects(
         abilityTargetIndex: targetEntityId,
     } as EffectFunctionProps;
 
-    if (hasActionAttackRoll(actionData.descriptors)) {
-        performAttackRoll(effectProps);
+    triggerFeatEffects(
+        {
+            target: effectProps.target,
+            source: effectProps.source,
+            abilityContext: effectProps.abilityContext,
+            abilityTargetIndex: effectProps.abilityTargetIndex,
+        },
+        AbilityTrigger.onActorAttackHit,
+    );
+
+    if (canScoreCriticalHit(actionData.descriptors)) {
+        checkCriticalHit(actionData, effectProps);
     }
+    calculateEffectModifier(actionData, effectProps);
     calculateAbilityEffects(effectProps);
     applyAbilityEffects(effectProps);
     renderAbilityEffects(effectProps);
@@ -320,7 +333,7 @@ export function startActionRecovery(
     recoveryTimerAttribute.currentValue = 0;
 }
 
-function hasActionAttackRoll(actionDescriptors: AbilityDescriptor[]): boolean {
+function canScoreCriticalHit(actionDescriptors: AbilityDescriptor[]): boolean {
     return (
         (actionDescriptors.includes(AbilityDescriptor.attack) &&
             actionDescriptors.includes(AbilityDescriptor.ranged)) ||

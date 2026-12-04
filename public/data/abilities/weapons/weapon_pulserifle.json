@@ -8,6 +8,7 @@
 	"castSfxURL": "",
 	"hitSfxURL": "",
 	"trigger": "onActionPerform",
+	"keyAttributes": ["impulse"],
 	"descriptors": [
 		"weapon",
 		"single",
@@ -22,11 +23,14 @@
 		"range": 1600,
 		"radius": 15
 	},
+    "criticalChance": 10,
+    "criticalBonus": 20,
 	"effectData": [
 		{
 			"id": "damage",
 			"variables": {
-				"baseDamage": 12
+				"minDamage": 8,
+				"maxDamage": 16
 			}
 		}
 	],
