@@ -271,11 +271,11 @@ export function resetExploreModeActionManager() {
         new ExecuteCodeAction(
             {
                 trigger: ActionManager.OnKeyDownTrigger,
-                parameter: controlState.controlSettings.openSquadScreen,
+                parameter: controlState.controlSettings.openPauseScreen,
             },
             async () => {
-                const squadScreen = getUserInterfaceState().squadScreen;
-                squadScreen.showHide(!squadScreen.getRoot().isVisible);
+                const pauseScreen = getUserInterfaceState().pauseScreen;
+                pauseScreen.showHide(!pauseScreen.getRoot().isVisible);
             },
         ),
     );

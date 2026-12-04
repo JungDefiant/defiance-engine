@@ -10,13 +10,11 @@ import {
     TextBlock,
 } from "@babylonjs/gui";
 import { Themes } from "../Themes";
-import {
-    getActorStateComponentArray,
-    getPlayerGuiComponentArray,
-} from "src/modules/ComponentModule";
+import { getActorStateComponentArray } from "src/modules/ComponentModule";
 import { getGameplayState } from "src/modules/GameStateModule";
-import { AbilityData, LoadoutSlotKey } from "src/types/AbilityTypes";
+import { LoadoutSlotKey } from "src/types/AbilityTypes";
 import { EntityId } from "bitecs";
+import { GameScreen } from "./GameScreen";
 
 interface SquadSlotRowUI {
     rowContainer: Rectangle;
@@ -24,7 +22,7 @@ interface SquadSlotRowUI {
     buttonUI: Rectangle;
 }
 
-export class SquadScreen {
+export class SquadScreen implements GameScreen {
     private rootContainer: Container;
     private partySelectionEntryStack: Nullable<StackPanel> = null;
 
@@ -71,21 +69,7 @@ export class SquadScreen {
     private readonly COLUMN_SPACING = 12;
 
     public constructor() {
-        this.rootContainer = new Container("ui_squadScreen");
-        this.rootContainer.width = 1;
-        this.rootContainer.height = 1;
-        this.rootContainer.isPointerBlocker = true;
-
-        const backgroundUI = new Rectangle("ui_squadScreenBackground");
-        backgroundUI.width = 1;
-        backgroundUI.height = 1;
-        backgroundUI.thickness = 0;
-        backgroundUI.background = Themes.primary3;
-        this.rootContainer.addControl(backgroundUI);
-
-        const panelUI = this.createPanelUI();
-        this.rootContainer.addControl(panelUI);
-
+        this.rootContainer = this.createScreenUI();
         this.selectedPlayer = -1;
     }
 
@@ -270,7 +254,7 @@ export class SquadScreen {
         labelText.text = entryName;
     }
 
-    private createPanelUI(): Container {
+    private createScreenUI(): Container {
         const panelUI = new Rectangle("ui_squadPanel");
         panelUI.widthInPixels = this.SCREEN_WIDTH;
         panelUI.heightInPixels = this.SCREEN_HEIGHT;
@@ -296,9 +280,6 @@ export class SquadScreen {
         const partySelectionStack = this.buildPartySelectionUI();
         panelUI.addControl(partySelectionStack);
         this.partySelectionEntryStack = partySelectionStack;
-
-        const menuBar = this.createMenuBarUI();
-        panelUI.addControl(menuBar);
 
         return panelUI;
     }
@@ -766,40 +747,5 @@ export class SquadScreen {
         entryRowStack.addControl(entryRowIcon);
 
         return entryRowUI;
-    }
-
-    private createMenuBarUI(): Container {
-        const menuBarUI = new StackPanel("ui_squadStarSlotStack");
-        menuBarUI.isVertical = false;
-        menuBarUI.spacing = 12;
-        menuBarUI.adaptWidthToChildren = true;
-        menuBarUI.adaptHeightToChildren = true;
-        menuBarUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-        menuBarUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-        menuBarUI.topInPixels = -16;
-
-        for (let i = 0; i < 5; i++) {
-            menuBarUI.addControl(this.createMenuButtonUI(i));
-        }
-
-        return menuBarUI;
-    }
-
-    private createMenuButtonUI(slotIndex: number): Container {
-        const menuButtonUI = new Rectangle(`ui_menuButton_${slotIndex}`);
-        menuButtonUI.widthInPixels = 32;
-        menuButtonUI.heightInPixels = 32;
-        menuButtonUI.background = Themes.primary3;
-        menuButtonUI.color = Themes.primary1;
-        menuButtonUI.thickness = 1;
-
-        const menuIcon = new TextBlock(`ui_menuButtonIcon_${slotIndex}`, "★");
-        menuIcon.width = 1;
-        menuIcon.height = 1;
-        menuIcon.color = Themes.primary2;
-        menuIcon.fontSize = 20;
-        menuButtonUI.addControl(menuIcon);
-
-        return menuButtonUI;
     }
 }
