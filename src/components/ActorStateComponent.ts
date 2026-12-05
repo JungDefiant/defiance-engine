@@ -28,8 +28,8 @@ const BASE_LIFE_REGEN_TICKS: number = 4;
 const BASE_WILL_REGEN_TICKS: number = 4;
 const BASE_ATTRIBUTES = {
     lifePoints: 80,
-    lifePerPoint: 10,
-    willPerPoint: 5,
+    lifePerPoint: 20,
+    willPerPoint: 10,
     hastePerPoint: 5,
     defensePerPoint: 5,
     offensePerPoint: 5,
