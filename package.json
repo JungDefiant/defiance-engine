@@ -8,7 +8,10 @@
 		"build-pages": "tsc && vite build --base=/defiance-engine/",
 		"build-itch": "tsc && vite build",
 		"preview": "vite preview",
-		"generateOhm": "npx ohm generateBundles --withTypes --esm 'src/parser/*.ohm'"
+		"generateOhm": "npx ohm generateBundles --withTypes --esm 'src/parser/*.ohm'",
+		"test": "vitest",
+		"test:run": "vitest run",
+		"coverage": "vitest run --coverage"
 	},
 	"dependencies": {
 		"@babylonjs/addons": "^8.56.2",
@@ -29,10 +32,12 @@
 	"devDependencies": {
 		"@ohm-js/cli": "^2.0.1",
 		"@types/node": "^24.11.0",
+		"@vitest/coverage-v8": "^5.1.2",
 		"esbuild": "^0.28.1",
 		"queue-typescript": "^1.0.1",
 		"typescript": "~5.9.3",
-		"vite": "^8.0.16"
+		"vite": "^8.0.16",
+		"vitest": "^5.1.2"
 	},
 	"allowScripts": {
 		"babylonjs@9.22.1": true,
