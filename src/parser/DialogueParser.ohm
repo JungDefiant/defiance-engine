@@ -3,7 +3,7 @@ Dialogue {
     
     String = (alnum | "." | "," | "?" | "!" | "_")+
     StringVar = "(" String ")"
-    Number = #(digit+)
+    Number = "-"? #(digit+)
     NumberVar = "(" Number ")"
     Vector = "(" Number "," Number "," Number ")"
 

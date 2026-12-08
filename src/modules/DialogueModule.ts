@@ -266,9 +266,13 @@ function modifyNumberVariableDialogueCommand(name: string, value: number) {
 function moveCameraToActorByNameDialogueCommand(targetName: string) {
     const controlState = getControlState();
     const actorStateComponentArray = getActorStateComponentArray();
-    const actorState = actorStateComponentArray.find(
-        (actorState) => actorState.name === targetName,
-    );
+    const actorState = actorStateComponentArray.find((actorState) => {
+        if (actorState && actorState.name) {
+            return actorState.name === targetName;
+        } else {
+            return false;
+        }
+    });
     if (actorState) {
         controlState.currentCameraTargetEntityId = actorState.entityId;
     }
@@ -437,7 +441,7 @@ export function initSemantics() {
             return {
                 type: "Cmd",
                 cmd: cmd.sourceString,
-                vars: [var1.child(1).getVector3()],
+                vars: [var1.getVector3()],
                 condition: () => true,
             };
         },
@@ -445,7 +449,7 @@ export function initSemantics() {
             return {
                 type: "Cmd",
                 cmd: cmd.sourceString,
-                vars: [var1.child(1).getVector3()],
+                vars: [var1.getVector3()],
                 condition: () => true,
             };
         },
@@ -488,11 +492,15 @@ export function initSemantics() {
     });
 
     dialogueState.semantics.addOperation<number>("getNumber()", {
-        Number(_) {
-            return parseFloat(this.sourceString);
+        Number(neg, num) {
+            if (neg.sourceString) {
+                return parseFloat(`-${num.sourceString}`);
+            } else {
+                return parseFloat(num.sourceString);
+            }
         },
         NumberVar(_, num, __) {
-            return parseFloat(num.sourceString);
+            return num.getNumber();
         },
     });
 

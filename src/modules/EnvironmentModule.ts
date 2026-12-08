@@ -3,6 +3,7 @@ import {
     Mesh,
     MeshBuilder,
     StandardMaterial,
+    TransformNode,
     Vector3,
 } from "@babylonjs/core";
 import { GameScene } from "src/scenes/GameScene";
@@ -10,6 +11,9 @@ import { Themes } from "src/gui/Themes";
 import { ACTOR_GROUND_Y } from "src/constants/GeneralConstants";
 import { registerNavigationObstacle } from "./ActorNavigationModule";
 import { VISIBILITY_OBSTACLE_METADATA_KEY } from "src/constants/RenderConstants";
+import { addComponent, addEntity, set } from "bitecs";
+import { getTransformNodeComponentArray } from "./ComponentModule";
+import { BASE_SPAWN_POSITION } from "src/constants/CombatConstants";
 
 export const ENV_WIDTH = 132;
 export const ENV_HEIGHT = 88;
@@ -24,6 +28,7 @@ export function createEnvironment(gameScene: GameScene): void {
     createPillars(gameScene);
     createCrates(gameScene);
     createCoverWalls(gameScene);
+    createTestNode(gameScene);
 }
 
 function createFloor(gameScene: GameScene): void {
@@ -238,4 +243,16 @@ function registerSolidObstacle(
         halfExtents,
         yaw,
     });
+}
+function createTestNode(gameScene: GameScene) {
+    const nodeEntity = addEntity(gameScene.world);
+    const transform = new TransformNode("test_node", gameScene);
+    transform.position = BASE_SPAWN_POSITION.clone();
+    addComponent(
+        gameScene.world,
+        nodeEntity,
+        set(getTransformNodeComponentArray(), transform),
+    );
+    transform.id = "test_node";
+    gameScene.sceneNodes = [transform];
 }

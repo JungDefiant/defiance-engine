@@ -1,5 +1,5 @@
 import { CreateSoundAsync, CreateStreamingSoundAsync } from "@babylonjs/core";
-import { getAudioState, getCampaignState } from "./GameStateModule";
+import { getAudioState } from "./GameStateModule";
 import { getPublicRoot } from "./Utils";
 
 export async function playSFX(sfxId: string) {
@@ -28,7 +28,7 @@ export async function playMusic(musicId: string) {
     if (!music) {
         music = await CreateStreamingSoundAsync(
             musicId,
-            `audio/music/${musicId}`,
+            `${getPublicRoot()}/audio/music/${musicId}`,
             {
                 loop: true,
             },

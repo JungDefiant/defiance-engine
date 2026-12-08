@@ -406,7 +406,6 @@ function registerScenePointerBindings(
 
     scene.onPointerObservable.add((pointerInfo) => {
         const controlState = getControlState();
-        const gameplayState = getGameplayState();
         const pointerButton = (pointerInfo.event as PointerEvent).button;
 
         if (controlState.isTargetingAction) {

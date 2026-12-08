@@ -15,7 +15,7 @@ export interface DialogueActionDict<T> extends BaseActionDict<T> {
   DialogueData?: (this: NonterminalNode, arg0: IterationNode) => T;
   String?: (this: NonterminalNode, arg0: IterationNode) => T;
   StringVar?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: TerminalNode) => T;
-  Number?: (this: NonterminalNode, arg0: IterationNode) => T;
+  Number?: (this: NonterminalNode, arg0: IterationNode, arg1: IterationNode) => T;
   NumberVar?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: TerminalNode) => T;
   Vector?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: TerminalNode, arg3: NonterminalNode, arg4: TerminalNode, arg5: NonterminalNode, arg6: TerminalNode) => T;
   StringVarEq?: (this: NonterminalNode, arg0: NonterminalNode, arg1: TerminalNode, arg2: NonterminalNode) => T;
