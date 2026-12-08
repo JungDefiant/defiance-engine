@@ -15,7 +15,7 @@ export class ComponentRegistry {
 	public registerNewComponentArray<T extends Component>(componentId: string) {
 		const componentArray = new Array<T>();
 
-		this.componentArrays.set(componentId, componentArray as Array<T>);
+		this.componentArrays.set(componentId, componentArray);
 
 		observe(
 			this.world,

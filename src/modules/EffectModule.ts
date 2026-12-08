@@ -87,12 +87,12 @@ export function calculateEffectModifier(
         return;
     }
 
-    let effectModifierContext = {
+    const effectModifierContext = {
         keyAttribute: keyOffenseAttribute.id,
         totalOffense:
             keyOffenseAttribute.attribute.currentValue * OFFENSE_PER_ATTR_POINT,
         totalEffectModifier: 1,
-    } as EffectModifierContext;
+    };
     abilityTargetContext.effectModifierContext = effectModifierContext;
 
     triggerFeatEffects(
@@ -153,7 +153,7 @@ export function checkCriticalHit(
             isCriticalHit: false,
             criticalBonus: abilityData.criticalBonus,
             criticalChance: abilityData.criticalChance,
-        } as CriticalHitContext;
+        };
         abilityTargetContext.criticalHitContext = criticalHitContext;
     }
 
@@ -377,7 +377,7 @@ export function calculateAttributeModifier(
     props.target.attributes[attributeName].modifiers.push({
         descriptors,
         amount,
-    } as ActorAttributeModifier);
+    });
 }
 
 export function calculateContextVariableModifier(

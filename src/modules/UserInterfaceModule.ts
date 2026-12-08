@@ -183,17 +183,15 @@ interface ButtonProps {
     text?: string;
     imageUrl?: string;
     sfxId?: string;
-    sfxBaseUrl?: string;
 }
 
 export function createButton(name: string, props: ButtonProps): Button {
     const newButton = new Button(name);
 
-    if (props.sfxId && props.sfxBaseUrl) {
+    if (props.sfxId) {
         const sfxId = props.sfxId;
-        const sfxBaseUrl = props.sfxBaseUrl;
         newButton.onPointerClickObservable.add(() => {
-            playSFX(sfxId, sfxBaseUrl);
+            playSFX(sfxId);
         });
     }
 
@@ -257,7 +255,7 @@ export function createUserInterfaceState() {
         modalScreen,
         gameOverScreen,
         pauseScreen,
-    } as UserInterfaceStateProps);
+    });
     getGameStateRegistry().registerNewGameState(
         UserInterfaceState.name,
         newUserInterfaceState,

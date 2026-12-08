@@ -112,127 +112,127 @@ export default class ActorStateComponent implements Component {
                 maximumValue: initialMightValue,
                 currentValue: initialMightValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             impulse: {
                 baseValue: initialImpulseValue,
                 maximumValue: initialImpulseValue,
                 currentValue: initialImpulseValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             guile: {
                 baseValue: initialGuileValue,
                 maximumValue: initialGuileValue,
                 currentValue: initialGuileValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             heart: {
                 baseValue: initialHeartValue,
                 maximumValue: initialHeartValue,
                 currentValue: initialHeartValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             lifePoints: {
                 baseValue: initialLifeValue,
                 maximumValue: initialLifeValue,
                 currentValue: initialLifeValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             willPoints: {
                 baseValue: initialWillValue,
                 maximumValue: initialWillValue,
                 currentValue: initialWillValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             haste: {
                 baseValue: initialHasteValue,
                 maximumValue: initialHasteValue,
                 currentValue: initialHasteValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             offense: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             defense: {
                 baseValue: initialDefenseValue,
                 maximumValue: initialDefenseValue,
                 currentValue: initialDefenseValue,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             damage: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             speed: {
                 baseValue: BASE_ATTRIBUTES.speed,
                 maximumValue: BASE_ATTRIBUTES.speed,
                 currentValue: BASE_ATTRIBUTES.speed,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             lifeRegen: {
                 baseValue: 1,
                 maximumValue: 1,
                 currentValue: 1,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             willRegen: {
                 baseValue: 1,
                 maximumValue: 1,
                 currentValue: 1,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             recoveryTimer: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             lifeRegenTimer: {
                 baseValue: BASE_LIFE_REGEN_TICKS,
                 maximumValue: BASE_LIFE_REGEN_TICKS,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             willRegenTimer: {
                 baseValue: BASE_WILL_REGEN_TICKS,
                 maximumValue: BASE_WILL_REGEN_TICKS,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             willCostPerSecond: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             willCostTimer: {
                 baseValue: 1,
                 maximumValue: 1,
                 currentValue: 1,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             chargesWeapon: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             chargesEquip1: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
             chargesEquip2: {
                 baseValue: 0,
                 maximumValue: 0,
                 currentValue: 0,
                 modifiers: [],
-            } as ActorAttribute,
+            },
         };
 
         const campaignState = container.resolve(CampaignState);
@@ -280,7 +280,7 @@ export default class ActorStateComponent implements Component {
                         maximumValue: associatedAbilityData.maxCharges,
                         currentValue: associatedAbilityData.maxCharges,
                         modifiers: [],
-                    } as ActorAttribute;
+                    };
                 }
             })
             .catch((error) => console.error(error));
@@ -355,7 +355,7 @@ export default class ActorStateComponent implements Component {
                             maximumValue: equipment1AbilityData.maxCharges,
                             currentValue: equipment1AbilityData.maxCharges,
                             modifiers: [],
-                        } as ActorAttribute;
+                        };
                     }
                 })
                 .catch((error) => console.error(error));
@@ -388,7 +388,7 @@ export default class ActorStateComponent implements Component {
                             maximumValue: equipment2AbilityData.maxCharges,
                             currentValue: equipment2AbilityData.maxCharges,
                             modifiers: [],
-                        } as ActorAttribute;
+                        };
                     }
                 })
                 .catch((error) => console.error(error));

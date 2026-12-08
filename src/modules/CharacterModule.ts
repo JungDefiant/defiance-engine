@@ -3,6 +3,7 @@ import { getActorStateComponentArray } from "./ComponentModule";
 import { getPlayerFactory } from "./FactoryModule";
 import {
     getCampaignState,
+    getControlState,
     getGameplayState,
     getGameScene,
     getUserInterfaceState,
@@ -29,7 +30,7 @@ export async function loadStartingPlayerParty() {
     }
 
     gameplayState.playerEntityIds = playerEntityIds;
-    gameplayState.selectedPlayerEntityId = playerEntityIds[0];
+    setSelectedCharacter(playerEntityIds[0]);
     userInterfaceState.partyInfoHud.setPartyInfoEntryStack();
 }
 
@@ -65,6 +66,7 @@ export function setSelectedCharacter(
     isCombatMode?: boolean,
 ) {
     const gameplayState = getGameplayState();
+    const controlState = getControlState();
 
     if (!gameplayState.playerEntityIds.includes(entityId)) {
         return;
@@ -73,6 +75,7 @@ export function setSelectedCharacter(
     const playerGuiComponentArray = getPlayerGuiComponentArray();
 
     gameplayState.selectedPlayerEntityId = entityId;
+    controlState.currentCameraTargetEntityId = entityId;
     playerGuiComponentArray.forEach((gui, entityId) => {
         if (entityId === gameplayState.selectedPlayerEntityId) {
             gui.setSelected(true);
