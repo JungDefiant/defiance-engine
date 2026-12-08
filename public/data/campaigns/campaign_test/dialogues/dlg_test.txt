@@ -1,6 +1,30 @@
 ch0_start
 ===
-@_: Would you like to start combat?
+@_: Setting string variable...
+>> setStringVar (str_test) (example)
+{str_test == example} @_: String 'str_test' set to 'example'
+@_: Setting number variable...
+>> setNumberVar (num_test) (45)
+{num_test == 45} @_: Number 'num_test' set to 45
+@_: Modifying number variable...
+>> modifyNumberVar (num_test) (-1)
+{num_test == 44} @_: Number 'num_test' set to 44
+@_: Moving camera to actor...
+>> MoveCameraToActor (Test)
+@_: Moving camera to position...
+>> MoveCameraToPosition (-20,0,20)
+@_: Setting camera to position...
+>> MoveCameraToPosition (20,0,-20)
+@_: Play sound...
+>> PlaySound (sfx_confirm.wav)
+@_: Play music...
+>> PlaySound (voidwalker_loop_azureglitch.mp3)
+@_: Test complete!
+===
+
+ch1_start
+===
+@_: Would you like to spawn encounter?
 - Yes [ch1_start]
 - No [_]
 ===
@@ -8,5 +32,5 @@ ch0_start
 ch1_start
 ===
 @_: Alright, combat will start!
->> startcombat (enc_test)
+>> spawnEncounter (enc_test) ()
 ===

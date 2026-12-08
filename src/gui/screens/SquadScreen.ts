@@ -146,7 +146,7 @@ export class SquadScreen implements GameScreen {
             );
         }
 
-        for (let entry of this.powerLabelTextBlocks) {
+        for (const entry of this.powerLabelTextBlocks) {
             const loadoutKey = entry[0];
             const actionData =
                 selectedPlayerActorState.actionData.get(loadoutKey);
@@ -158,7 +158,7 @@ export class SquadScreen implements GameScreen {
         }
 
         const featEntries = [];
-        for (let featData of selectedPlayerActorState.featData) {
+        for (const featData of selectedPlayerActorState.featData) {
             featEntries.push({
                 name: featData.name,
                 iconSource: featData.iconURL || "",

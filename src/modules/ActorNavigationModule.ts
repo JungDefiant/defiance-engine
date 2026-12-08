@@ -364,7 +364,7 @@ export function teleportNavigationAgent(
     navigationComponent.position.copyFrom(position);
     navigationComponent.isManualMovementDestination = false;
 
-    let navigationCrowd = getNavigationCrowd();
+    const navigationCrowd = getNavigationCrowd();
     if (navigationComponent.agentIndex >= 0 && navigationCrowd) {
         navigationCrowd.agentTeleport(navigationComponent.agentIndex, position);
     }

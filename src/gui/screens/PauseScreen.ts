@@ -81,7 +81,7 @@ export class PauseScreen implements GameScreen {
             menuBarUI.addControl(
                 this.createMenuButtonUI(
                     i,
-                    Object.values(ScreenPanelId)[i] as ScreenPanelId,
+                    Object.values(ScreenPanelId)[i],
                 ),
             );
         }

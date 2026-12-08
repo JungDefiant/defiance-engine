@@ -52,7 +52,11 @@ import {
     getActorStateComponentArray,
     getComponentRegistry,
 } from "./ComponentModule";
-import { setCombatGameMode, setExploreGameMode } from "./SceneModule";
+import {
+    getSceneNode,
+    setCombatGameMode,
+    setExploreGameMode,
+} from "./SceneModule";
 import {
     clearActionPause,
     resetCombatModeActionManager,
@@ -176,7 +180,7 @@ export function getCostAttributeName(
     actionData: AbilityData,
     slotKey: LoadoutSlotKey,
 ): string {
-    let costAttributeName = (actionData.costAttribute as string) || "";
+    const costAttributeName = (actionData.costAttribute as string) || "";
     if (costAttributeName === "charges") {
         if (
             slotKey === LoadoutSlotKey.weapon1 ||
@@ -248,7 +252,7 @@ export function queueNPCAction(
 export function createNewAbilityContext(
     actionToPerform: AbilityData,
 ): AbilityContext {
-    let abilityContext = {
+    const abilityContext = {
         abilityName: actionToPerform.name,
         target: `${actionToPerform.target}`,
         descriptors: actionToPerform.descriptors,
@@ -288,7 +292,7 @@ export function applyActionEffects(
         target: targetActorState,
         abilityContext,
         abilityTargetIndex: targetEntityId,
-    } as EffectFunctionProps;
+    };
 
     triggerFeatEffects(
         {
@@ -351,8 +355,8 @@ export function defeatActor(actor: ActorStateComponent) {
 
     if (gameplayState.playerEntityIds.includes(actor.entityId)) {
         for (let i = 0; i < gameplayState.playerEntityIds.length; i++) {
-            let eid = gameplayState.playerEntityIds[i];
-            let playerData =
+            const eid = gameplayState.playerEntityIds[i];
+            const playerData =
                 componentRegistry.getComponentByEntityId<ActorStateComponent>(
                     ActorStateComponent.name,
                     eid,
@@ -371,8 +375,8 @@ export function defeatActor(actor: ActorStateComponent) {
         }
 
         for (let i = 0; i < gameplayState.enemyEntityIds.length; i++) {
-            let eid = gameplayState.enemyEntityIds[i];
-            let enemyData =
+            const eid = gameplayState.enemyEntityIds[i];
+            const enemyData =
                 componentRegistry.getComponentByEntityId<ActorStateComponent>(
                     ActorStateComponent.name,
                     eid,
@@ -390,11 +394,11 @@ export function getRandomTarget(
     actionData: AbilityData,
     sourceEid: EntityId,
 ): EntityId {
-    let targetEntityId = getTargetEntityIdsByActionTargetType(
+    const targetEntityId = getTargetEntityIdsByActionTargetType(
         actionData.target,
         sourceEid,
     );
-    let rand = RandomRange(0, targetEntityId.length - 1);
+    const rand = RandomRange(0, targetEntityId.length - 1);
     const targetEid = targetEntityId[Math.round(rand)];
     return targetEid;
 }
@@ -403,7 +407,7 @@ export function getLowestLifeTarget(
     actionData: AbilityData,
     sourceEid: EntityId,
 ): EntityId {
-    let targetEntityId = getTargetEntityIdsByActionTargetType(
+    const targetEntityId = getTargetEntityIdsByActionTargetType(
         actionData.target,
         sourceEid,
     );
@@ -463,5 +467,41 @@ export function getTargetEntityIdsByActionTargetType(
             }
         default:
             return [];
+    }
+}
+
+export async function spawnEncounterAtNode(
+    encounterId: string,
+    nodeId: string,
+) {
+    const gameScene = getGameScene();
+    const actorStateComponentArray = getActorStateComponentArray();
+    const encounter = gameScene.encounters[encounterId];
+    const sceneNode = await getSceneNode(nodeId);
+
+    if (!sceneNode) {
+        return;
+    }
+
+    for (let i = 0; i < encounter.length; i++) {
+        const enemyId = encounter[i];
+        const offsetVector = new Vector3(
+            0,
+            0,
+            COMBAT_ENEMY_SPAWN_Z_OFFSET +
+                (encounter.length - 1) * -SPAWN_OFFSET +
+                i * SPAWN_OFFSET * 2,
+        );
+        const spawnPosition = sceneNode.position
+            .add(BASE_SPAWN_POSITION)
+            .add(offsetVector);
+        const newEnemy = await getEnemyFactory().createEntityFromFileAtPosition(
+            enemyId,
+            spawnPosition,
+        );
+        const enActorData = actorStateComponentArray[newEnemy];
+        enActorData.name = enActorData.name.concat(
+            ` ${String.fromCharCode(65 + i)}`,
+        );
     }
 }

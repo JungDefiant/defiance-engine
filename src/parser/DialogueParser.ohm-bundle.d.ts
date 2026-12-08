@@ -39,8 +39,13 @@ export interface DialogueActionDict<T> extends BaseActionDict<T> {
   Command?: (this: NonterminalNode, arg0: NonterminalNode) => T;
   SetStringVar?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: NonterminalNode) => T;
   SetNumberVar?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: NonterminalNode) => T;
-  MoveCam?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: NonterminalNode) => T;
-  StartCombat?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
+  ModifyNumberVar?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: NonterminalNode) => T;
+  MoveCameraToActor?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
+  MoveCameraToPosition?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
+  SetCameraToPosition?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
+  SpawnEncounter?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode, arg2: NonterminalNode) => T;
+  PlaySound?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
+  PlayMusic?: (this: NonterminalNode, arg0: TerminalNode, arg1: NonterminalNode) => T;
 }
 
 export interface DialogueSemantics extends Semantics {
