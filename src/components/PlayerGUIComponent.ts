@@ -50,9 +50,9 @@ export default class PlayerGUIComponent implements Component {
         this.rootContainer.horizontalAlignment =
             Control.HORIZONTAL_ALIGNMENT_CENTER;
         this.rootContainer.clipContent = false;
-                this.rootContainer.onPointerClickObservable.add(() => {
-            setSelectedCharacter(entityId);
-        });
+        // this.rootContainer.onPointerClickObservable.add(() => {
+        //     setSelectedCharacter(entityId);
+        // });
 
         this.highlightUI = new Rectangle("ui_playerHighlightUI_" + entityId);
         this.highlightUI.widthInPixels = this.GUI_WIDTH + 8;
