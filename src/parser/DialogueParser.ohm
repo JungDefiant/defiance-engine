@@ -3,7 +3,7 @@ Dialogue {
     
     String = (alnum | "." | "," | "?" | "!" | "_")+
     StringVar = "(" String ")"
-    Number = #(digit+)
+    Number = "-"? #(digit+)
     NumberVar = "(" Number ")"
     Vector = "(" Number "," Number "," Number ")"
 
@@ -29,9 +29,14 @@ Dialogue {
     
     Cmd = ">>" Command
     Cmd_condition = Conditional ">>" Command
-    Command = SetStringVar | SetNumberVar | MoveCam | StartCombat
-    SetStringVar = "setstringvar" StringVar StringVar
-    SetNumberVar = "setnumbervar" StringVar NumberVar
-    MoveCam = "movecam" Vector Vector
-    StartCombat = "startcombat" StringVar
+    Command = SetStringVar | SetNumberVar | ModifyNumberVar | MoveCameraToActor | MoveCameraToPosition | SetCameraToPosition | SpawnEncounter | PlaySound | PlayMusic
+    SetStringVar = "setStringVar" StringVar StringVar
+    SetNumberVar = "setNumberVar" StringVar NumberVar
+    ModifyNumberVar = "modifyNumberVar" StringVar NumberVar
+    MoveCameraToActor = "moveCameraToActor" StringVar
+    MoveCameraToPosition = "moveCameraToPosition" Vector
+    SetCameraToPosition = "setCameraToPosition" Vector
+    SpawnEncounter = "spawnEncounter" StringVar StringVar
+    PlaySound = "playSound" StringVar
+    PlayMusic = "playMusic" StringVar
 }

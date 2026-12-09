@@ -124,7 +124,7 @@ export function triggerCollisionBehaviors(
             sourceEntityId,
             targetEntityId,
             behavior,
-        } as CollisionBehaviorFunctionProps;
+        };
         collisionBehaviorFunction(collisionBehaviorProps);
     }
 }

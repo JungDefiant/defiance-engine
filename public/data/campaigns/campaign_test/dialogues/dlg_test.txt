@@ -1,12 +1,25 @@
 ch0_start
 ===
-@_: Would you like to start combat?
-- Yes [ch1_start]
-- No [_]
-===
-
-ch1_start
-===
-@_: Alright, combat will start!
->> startcombat (enc_test)
+@_: Setting string variable...
+>> setStringVar (str_test) (example)
+{str_test == example} @_: String str_test set to example
+@_: Setting number variable...
+>> setNumberVar (num_test) (45)
+{num_test == $45} @_: Number num_test set to 45
+@_: Modifying number variable...
+>> modifyNumberVar (num_test) (-1)
+{num_test == $44} @_: Number num_test set to 44
+@_: Moving camera to actor...
+>> moveCameraToActor (Test)
+@_: Moving camera to position...
+>> moveCameraToPosition (-3,0,3)
+@_: Setting camera to position...
+>> setCameraToPosition (3,0,-3)
+@_: Play sound...
+>> playSound (sfx_chicken.mp3)
+@_: Play music...
+>> playMusic (voidwalker_loop_azureglitch.mp3)
+@_: Spawning enemies...
+>> spawnEncounter (enc_test) (test_node)
+@_: Test complete!
 ===

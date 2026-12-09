@@ -22,14 +22,12 @@ import {
 } from "./GameStateModule";
 import { setSelectedCharacter } from "./CharacterModule";
 import { getActorStateComponentArray } from "./ComponentModule";
-import { startCombat } from "./CombatModule";
 import ControlState from "src/states/ControlState";
 import {
     AbilityData,
     AbilityTarget,
     LoadoutSlotKey,
 } from "src/types/AbilityTypes";
-import { clamp } from "./Utils";
 import { getActorPosition } from "./Collision3DModule";
 import { EntityId } from "bitecs";
 import {
@@ -38,6 +36,7 @@ import {
     SPAWN_OFFSET,
 } from "src/constants/CombatConstants";
 import { getEnemyFactory } from "./FactoryModule";
+import { startDialogue } from "./DialogueModule";
 
 export function clearActionPause() {
     const controlState = getControlState();
@@ -83,7 +82,7 @@ function startPlayerAction(actionSlotKey: LoadoutSlotKey) {
     if (controlState.controlPauseSet.size > 0) {
         return;
     }
-    beginActionTargeting(gameplayState.selectedPlayerEID, actionSlotKey);
+    beginActionTargeting(gameplayState.selectedPlayerEntityId, actionSlotKey);
 }
 
 function registerPowerKeyBindings(
@@ -151,7 +150,7 @@ function getSwitchPlayerFunction(
         }
         const currentSelectedPlayerEntityIdIndex =
             gameplayState.playerEntityIds.findIndex(
-                (x) => x === gameplayState.selectedPlayerEID,
+                (x) => x === gameplayState.selectedPlayerEntityId,
             );
         const newSelectedPlayerEntityIdIndex =
             (currentSelectedPlayerEntityIdIndex +
@@ -210,7 +209,7 @@ export function resetExploreModeActionManager() {
     const gameplayState = getGameplayState();
     const actorStateComponentArray = getActorStateComponentArray();
     const actorState =
-        actorStateComponentArray[gameplayState.selectedPlayerEID];
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId];
     if (actorState) {
         userInterfaceState.actionBarHUD.setActionBar(actorState);
     }
@@ -231,7 +230,7 @@ export function resetExploreModeActionManager() {
                 trigger: ActionManager.OnKeyDownTrigger,
                 parameter: controlState.controlSettings.debugStartCombat,
             },
-            async () => {
+            () => {
                 if (
                     controlState.controlPauseSet.size > 0 ||
                     controlState.actionPauseSet.size > 0
@@ -252,17 +251,47 @@ export function resetExploreModeActionManager() {
                             i * SPAWN_OFFSET * 2,
                     );
                     const spawnPosition = BASE_SPAWN_POSITION.add(offsetVector);
-                    const newEnemy =
-                        await getEnemyFactory().createEntityFromFileAtPosition(
+                    Promise.resolve(
+                        getEnemyFactory().createEntityFromFileAtPosition(
                             enId,
                             spawnPosition,
-                        );
-                    gameplayState.enemyEntityIds.push(newEnemy);
-                    const enActorData = actorStateComponentArray[newEnemy];
-                    enActorData.name = enActorData.name.concat(
-                        ` ${String.fromCharCode(65 + i)}`,
-                    );
+                        ),
+                    )
+                        .then((newEnemy) => {
+                            gameplayState.enemyEntityIds.push(newEnemy);
+                            const enActorData =
+                                actorStateComponentArray[newEnemy];
+                            enActorData.name = enActorData.name.concat(
+                                ` ${String.fromCharCode(65 + i)}`,
+                            );
+                        })
+                        .catch((error) => console.error(error));
                 }
+            },
+        ),
+    );
+
+    actionManager.registerAction(
+        new ExecuteCodeAction(
+            {
+                trigger: ActionManager.OnKeyDownTrigger,
+                parameter: controlState.controlSettings.debugStartDialogue,
+            },
+            () => {
+                startDialogue("ch0_start");
+            },
+        ),
+    );
+
+    actionManager.registerAction(
+        new ExecuteCodeAction(
+            {
+                trigger: ActionManager.OnKeyDownTrigger,
+                parameter: controlState.controlSettings.openPauseScreen,
+            },
+            () => {
+                const pauseScreen = getUserInterfaceState().pauseScreen;
+                pauseScreen.showHide(!pauseScreen.getRoot().isVisible);
             },
         ),
     );
@@ -291,7 +320,7 @@ export function resetCombatModeActionManager() {
     const gameplayState = getGameplayState();
     const actorStateComponentArray = getActorStateComponentArray();
     const actorState =
-        actorStateComponentArray[gameplayState.selectedPlayerEID];
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId];
     if (actorState) {
         userInterfaceState.actionBarHUD.setActionBar(actorState);
     }

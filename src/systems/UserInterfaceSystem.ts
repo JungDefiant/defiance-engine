@@ -12,11 +12,11 @@ import {
 } from "src/modules/ComponentModule";
 import { updateTargetHighlight } from "src/modules/UserInterfaceModule";
 import { getGameplayState } from "src/modules/GameStateModule";
-import { CombatState } from "src/types/CombatTypes";
 
 export default class UserInterfaceSystem implements GameSystem {
     public constructor(@inject(GameScene) private gameScene: GameScene) {}
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public update(deltaTime: number) {
         const actorStateComponentArray = getActorStateComponentArray();
         const playerGuiComponentArray = getPlayerGuiComponentArray();

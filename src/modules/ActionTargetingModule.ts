@@ -99,7 +99,7 @@ function setTargetingInControlState({
     }
     controlState.isTargetingAction = true;
     controlState.targetingAction = actionData;
-    controlState.targetingSourceEid = eid;
+    controlState.targetingSourceEntityId = eid;
     controlState.targetingActionSlotKey = actionSlotKey;
 }
 
@@ -118,7 +118,7 @@ export function resetTargetingInControlState(): void {
     const controlState = getControlState();
     controlState.isTargetingAction = false;
     controlState.targetingAction = null;
-    controlState.targetingSourceEid = -1;
+    controlState.targetingSourceEntityId = -1;
     controlState.targetingActionSlotKey = null;
     controlState.wasTacticalPauseActive = false;
 }
@@ -148,7 +148,7 @@ export function handleTargetingPointerDown(pointerButton: number): void {
         getTargetingInputType(actionData),
     );
     targetingInputFunction({
-        sourceEntityId: controlState.targetingSourceEid,
+        sourceEntityId: controlState.targetingSourceEntityId,
         actionData,
         shape: actionData.targetingShape,
         pickedEntityId: getPickedActorEntityId(),
@@ -313,7 +313,7 @@ export function hasPartyLineOfSightToPosition(
     targetPosition: Vector3,
     ignoredMesh?: AbstractMesh,
 ): boolean {
-    for (let entityId of getLivingPartyEntityIds()) {
+    for (const entityId of getLivingPartyEntityIds()) {
         const hasLOS = ignoredMesh
             ? hasLineOfSightToPosition(entityId, targetPosition, ignoredMesh)
             : hasLineOfSightToPosition(entityId, targetPosition);
@@ -350,11 +350,8 @@ export function isObstacleVisibleToParty(mesh: AbstractMesh): boolean {
         new Vector3(maximumWorld.x, sampleY, minimumWorld.z),
     ];
 
-    for (let cornerPosition of cornersToCheck) {
-        const hasLOS = hasPartyLineOfSightToPosition(
-            cornerPosition,
-            mesh,
-        );
+    for (const cornerPosition of cornersToCheck) {
+        const hasLOS = hasPartyLineOfSightToPosition(cornerPosition, mesh);
         if (hasLOS) {
             return true;
         }

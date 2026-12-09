@@ -2,7 +2,7 @@ export const NAVMESH_LOAD_TIMEOUT_MS = 5000;
 export const NAVMESH_POLL_INTERVAL_MS = 100;
 export const NAV_AGENT_RADIUS = 0.4;
 export const NAV_AGENT_HEIGHT = 1.6;
-export const NAV_FACING_MIN_SPEED = 1;
+export const NAV_FACING_MIN_SPEED = 1.25;
 export const NAV_CROWD_MAX_AGENTS = 48;
 export const NAVMESH_GENERATOR_PARAMETERS = {
     cs: 0.2,

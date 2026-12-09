@@ -3,6 +3,7 @@ import {
     Mesh,
     MeshBuilder,
     StandardMaterial,
+    TransformNode,
     Vector3,
 } from "@babylonjs/core";
 import { GameScene } from "src/scenes/GameScene";
@@ -10,8 +11,12 @@ import { Themes } from "src/gui/Themes";
 import { ACTOR_GROUND_Y } from "src/constants/GeneralConstants";
 import { registerNavigationObstacle } from "./ActorNavigationModule";
 import { VISIBILITY_OBSTACLE_METADATA_KEY } from "src/constants/RenderConstants";
+import { addComponent, addEntity, set } from "bitecs";
+import { getTransformNodeComponentArray } from "./ComponentModule";
+import { BASE_SPAWN_POSITION } from "src/constants/CombatConstants";
 
-const ENV_SIZE = 88;
+export const ENV_WIDTH = 132;
+export const ENV_HEIGHT = 88;
 const WALL_HEIGHT = 6;
 const WALL_THICKNESS = 2;
 const PILLAR_DIAMETER = 2;
@@ -23,15 +28,16 @@ export function createEnvironment(gameScene: GameScene): void {
     createPillars(gameScene);
     createCrates(gameScene);
     createCoverWalls(gameScene);
+    createTestNode(gameScene);
 }
 
 function createFloor(gameScene: GameScene): void {
     const floor = MeshBuilder.CreateBox(
         "env_floor",
         {
-            width: ENV_SIZE,
+            width: ENV_WIDTH,
             height: 0.5,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
         gameScene,
     );
@@ -49,33 +55,34 @@ function createWalls(gameScene: GameScene): void {
         "mat_env_wall",
         Color3.FromHexString(Themes.primary1),
     );
-    const halfSize = ENV_SIZE / 2;
+    const halfSizeWidth = ENV_WIDTH / 2;
+    const halfSizeHeight = ENV_HEIGHT / 2;
     const wallY = ACTOR_GROUND_Y + WALL_HEIGHT / 2;
 
     const wallSpecs = [
         {
             name: "env_wall_north",
-            position: new Vector3(0, wallY, -halfSize),
-            width: ENV_SIZE,
+            position: new Vector3(0, wallY, -halfSizeHeight),
+            width: ENV_WIDTH,
             depth: WALL_THICKNESS,
         },
         {
             name: "env_wall_south",
-            position: new Vector3(0, wallY, halfSize),
-            width: ENV_SIZE,
+            position: new Vector3(0, wallY, halfSizeHeight),
+            width: ENV_WIDTH,
             depth: WALL_THICKNESS,
         },
         {
             name: "env_wall_west",
-            position: new Vector3(-halfSize, wallY, 0),
+            position: new Vector3(-halfSizeWidth, wallY, 0),
             width: WALL_THICKNESS,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
         {
             name: "env_wall_east",
-            position: new Vector3(halfSize, wallY, 0),
+            position: new Vector3(halfSizeWidth, wallY, 0),
             width: WALL_THICKNESS,
-            depth: ENV_SIZE,
+            depth: ENV_HEIGHT,
         },
     ];
 
@@ -236,4 +243,16 @@ function registerSolidObstacle(
         halfExtents,
         yaw,
     });
+}
+function createTestNode(gameScene: GameScene) {
+    const nodeEntity = addEntity(gameScene.world);
+    const transform = new TransformNode("test_node", gameScene);
+    transform.position = BASE_SPAWN_POSITION.clone();
+    addComponent(
+        gameScene.world,
+        nodeEntity,
+        set(getTransformNodeComponentArray(), transform),
+    );
+    transform.id = "test_node";
+    gameScene.sceneNodes = [transform];
 }

@@ -1,4 +1,10 @@
-import { Mesh, VertexBuffer, VertexData, FloatArray } from "@babylonjs/core";
+import {
+    Mesh,
+    VertexBuffer,
+    VertexData,
+    FloatArray,
+    RandomRange,
+} from "@babylonjs/core";
 
 export function getPublicRoot(): string {
     return import.meta.env.PROD ? import.meta.env.BASE_URL : ".";
@@ -14,4 +20,8 @@ export function clamp(val: number, min: number, max: number): number {
 
 export function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function randomRangeInt(min: number, max: number): number {
+    return Math.floor(RandomRange(min, max + 1));
 }

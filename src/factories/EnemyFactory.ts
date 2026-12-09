@@ -12,6 +12,7 @@ import CharacterSpriteComponent from "src/components/CharacterSpriteComponent";
 import ActorStateComponent from "src/components/ActorStateComponent";
 import EnemyGUIComponent from "src/components/EnemyGUIComponent";
 import {
+    getGameplayState,
     getGameScene,
     getUserInterfaceState,
 } from "src/modules/GameStateModule";
@@ -80,6 +81,7 @@ export class EnemyFactory implements EntityFactory {
 
         const enemyData = this.cache.get(fileName);
         const gameScene = getGameScene();
+        const gameplayState = getGameplayState();
         const userInterfaceState = getUserInterfaceState();
 
         let enemySpawnPosition = spawnPosition;
@@ -148,6 +150,8 @@ export class EnemyFactory implements EntityFactory {
                 ),
             ),
         );
+
+        gameplayState.enemyEntityIds.push(newEntity);
 
         return newEntity;
     }

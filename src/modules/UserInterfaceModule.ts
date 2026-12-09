@@ -52,6 +52,7 @@ import { entityExists } from "bitecs";
 import ActionBarHUD from "src/gui/ActionBarHUD";
 import CombatLog from "src/gui/CombatLog";
 import MessageDisplay from "src/gui/MessageDisplay";
+import { PauseScreen } from "src/gui/screens/PauseScreen";
 
 export async function loadModalMap(modalIds: string[]): Promise<void> {
     const campaignState = getCampaignState();
@@ -129,11 +130,11 @@ function createTacticalPauseScreen(mainUI: AdvancedDynamicTexture) {
     return tacticalPauseScreen;
 }
 
-function createSquadScreen(mainUI: AdvancedDynamicTexture) {
-    const squadScreen = new SquadScreen();
-    mainUI.addControl(squadScreen.getRoot());
-    squadScreen.showHide(false);
-    return squadScreen;
+function createPauseScreen(mainUI: AdvancedDynamicTexture) {
+    const pauseScreen = new PauseScreen();
+    mainUI.addControl(pauseScreen.getRoot());
+    pauseScreen.showHide(false);
+    return pauseScreen;
 }
 
 function createDialogueHUD(mainUI: AdvancedDynamicTexture) {
@@ -182,17 +183,15 @@ interface ButtonProps {
     text?: string;
     imageUrl?: string;
     sfxId?: string;
-    sfxBaseUrl?: string;
 }
 
 export function createButton(name: string, props: ButtonProps): Button {
     const newButton = new Button(name);
 
-    if (props.sfxId && props.sfxBaseUrl) {
+    if (props.sfxId) {
         const sfxId = props.sfxId;
-        const sfxBaseUrl = props.sfxBaseUrl;
         newButton.onPointerClickObservable.add(() => {
-            playSFX(sfxId, sfxBaseUrl);
+            playSFX(sfxId);
         });
     }
 
@@ -242,7 +241,7 @@ export function createUserInterfaceState() {
     const dialogueHud = createDialogueHUD(mainUI);
     const modalScreen = createModalScreen(mainUI);
     const gameOverScreen = createGameOverScreen(mainUI);
-    const squadScreen = createSquadScreen(mainUI);
+    const pauseScreen = createPauseScreen(mainUI);
     const newUserInterfaceState = new UserInterfaceState({
         mainUI,
         sceneUI,
@@ -255,8 +254,8 @@ export function createUserInterfaceState() {
         messageDisplayUI,
         modalScreen,
         gameOverScreen,
-        squadScreen,
-    } as UserInterfaceStateProps);
+        pauseScreen,
+    });
     getGameStateRegistry().registerNewGameState(
         UserInterfaceState.name,
         newUserInterfaceState,
@@ -294,7 +293,7 @@ export function updateTargetHighlight(): void {
     const actorStateComponentArray = getActorStateComponentArray();
 
     const targetEid =
-        actorStateComponentArray[gameplayState.selectedPlayerEID]
+        actorStateComponentArray[gameplayState.selectedPlayerEntityId]
             .currentTargetEntityId;
     let targetHighlightMesh = userInterfaceState.targetHighlightMesh;
 

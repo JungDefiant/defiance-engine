@@ -15,82 +15,82 @@ import ProjectileComponent from "src/components/ProjectileComponent";
 import RenderQueueComponent from "src/components/RenderQueueComponent";
 
 export function getComponentRegistry() {
-	return container.resolve(ComponentRegistry);
+    return container.resolve(ComponentRegistry);
 }
 
 export function getActorBehaviorComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<ActorBehaviorComponent>(
-		ActorBehaviorComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<ActorBehaviorComponent>(
+        ActorBehaviorComponent.name,
+    );
 }
 
 export function getActorNavigationComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<ActorNavigationComponent>(
-		ActorNavigationComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<ActorNavigationComponent>(
+        ActorNavigationComponent.name,
+    );
 }
 
 export function getCollisionComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<CollisionComponent>(
-		CollisionComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<CollisionComponent>(
+        CollisionComponent.name,
+    );
 }
 
 export function getActorStateComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<ActorStateComponent>(
-		ActorStateComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<ActorStateComponent>(
+        ActorStateComponent.name,
+    );
 }
 
 export function getCharacterSpriteComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<CharacterSpriteComponent>(
-		CharacterSpriteComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<CharacterSpriteComponent>(
+        CharacterSpriteComponent.name,
+    );
 }
 export function getEnemyGuiComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<EnemyGUIComponent>(
-		EnemyGUIComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<EnemyGUIComponent>(
+        EnemyGUIComponent.name,
+    );
 }
 
 export function getFloatingTextComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<FloatingTextComponent>(
-		FloatingTextComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<FloatingTextComponent>(
+        FloatingTextComponent.name,
+    );
 }
 
 export function getImageAnimationComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<ImageAnimationComponent>(
-		ImageAnimationComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<ImageAnimationComponent>(
+        ImageAnimationComponent.name,
+    );
 }
 
 export function getPlayerGuiComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<PlayerGUIComponent>(
-		PlayerGUIComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<PlayerGUIComponent>(
+        PlayerGUIComponent.name,
+    );
 }
 
 export function getStickerImageComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<StickerImageComponent>(
-		StickerImageComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<StickerImageComponent>(
+        StickerImageComponent.name,
+    );
 }
 
 export function getTransformNodeComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<TransformNodeComponent>(
-		TransformNodeComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<TransformNodeComponent>(
+        TransformNodeComponent.name,
+    );
 }
 
 export function getProjectileComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<ProjectileComponent>(
-		ProjectileComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<ProjectileComponent>(
+        ProjectileComponent.name,
+    );
 }
 
 export function getRenderQueueComponentArray() {
-	return getComponentRegistry().getComponentArrayByComponentId<RenderQueueComponent>(
-		RenderQueueComponent.name,
-	);
+    return getComponentRegistry().getComponentArrayByComponentId<RenderQueueComponent>(
+        RenderQueueComponent.name,
+    );
 }

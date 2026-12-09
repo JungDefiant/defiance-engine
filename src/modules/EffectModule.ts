@@ -11,8 +11,9 @@ import {
     getAbilityEffectApplicationProcessor,
 } from "./ProcessorModule";
 import {
-    AttackContext,
+    CriticalHitContext,
     DamageContext,
+    EffectModifierContext,
     HealingContext,
     StatusEffectContext,
 } from "src/types/ContextTypes";
@@ -27,9 +28,10 @@ import {
     MAX_ATTACKRESULTCHANCE,
     MIN_ATTACKRESULTCHANCE,
 } from "src/constants/CombatConstants";
-import { clamp } from "./Utils";
+import { clamp, randomRangeInt } from "./Utils";
 import { defeatActor, getCostAttributeName } from "./CombatModule";
 import { RandomRange } from "babylonjs";
+import { OFFENSE_PER_ATTR_POINT } from "src/constants/EffectConstants";
 
 export function calculateTotalAttributeValue(
     attribute: ActorAttribute,
@@ -51,6 +53,63 @@ export function calculateTotalAttributeValue(
     }
 
     return attributeCurrentValue;
+}
+
+export function calculateEffectModifier(
+    abilityData: AbilityData,
+    props: EffectFunctionProps,
+) {
+    const abilityTargetContext =
+        props.abilityContext.abilityTargetContexts[props.abilityTargetIndex];
+
+    let keyOffenseAttribute;
+    if (abilityData.keyAttributes) {
+        const keyAttributes = abilityData.keyAttributes.map((attributeId) => {
+            return {
+                id: attributeId,
+                attribute: props.source.attributes[attributeId],
+            };
+        });
+        for (const attributeInfo of keyAttributes) {
+            if (!keyOffenseAttribute) {
+                keyOffenseAttribute = attributeInfo;
+            } else if (
+                keyOffenseAttribute &&
+                keyOffenseAttribute.attribute.currentValue <
+                    attributeInfo.attribute.currentValue
+            ) {
+                keyOffenseAttribute = attributeInfo;
+            }
+        }
+    }
+
+    if (!keyOffenseAttribute) {
+        return;
+    }
+
+    const effectModifierContext = {
+        keyAttribute: keyOffenseAttribute.id,
+        totalOffense:
+            keyOffenseAttribute.attribute.currentValue * OFFENSE_PER_ATTR_POINT,
+        totalEffectModifier: 1,
+    };
+    abilityTargetContext.effectModifierContext = effectModifierContext;
+
+    triggerFeatEffects(
+        {
+            target: props.target,
+            source: props.source,
+            abilityContext: props.abilityContext,
+            abilityTargetIndex: props.abilityTargetIndex,
+        },
+        AbilityTrigger.onEffectModifierCalculation,
+    );
+
+    const targetDefense = props.target.attributes.defense.currentValue;
+    const sourceOffense = effectModifierContext.totalOffense;
+    const effectModifier =
+        100 / clamp(100 + targetDefense - sourceOffense, 50, 200);
+    effectModifierContext.totalEffectModifier = effectModifier;
 }
 
 export function calculateAbilityEffects(props: EffectFunctionProps) {
@@ -78,67 +137,30 @@ export function applyAbilityEffects(props: EffectFunctionProps) {
     });
 }
 
-export function performAttackRoll(props: EffectFunctionProps) {
-    const sourceTotalOffense = calculateTotalAttributeValue(
-        props.source.attributes.offense,
-        props.abilityContext.descriptors,
-    );
-
-    const sourceTotalDefense = calculateTotalAttributeValue(
-        props.target.attributes.defense,
-        props.abilityContext.descriptors,
-    );
-
-    let hitChance = BASE_HITCHANCE;
-    let grazeChance = Math.min(
-        BASE_GRAZECHANCE + (sourceTotalDefense - sourceTotalOffense),
-        MAX_ATTACKRESULTCHANCE,
-    );
-    let critChance = Math.min(
-        BASE_CRITCHANCE + (sourceTotalOffense - sourceTotalDefense),
-        MAX_ATTACKRESULTCHANCE,
-    );
-
-    if (grazeChance < MIN_ATTACKRESULTCHANCE) {
-        const grazeMinDifference = MIN_ATTACKRESULTCHANCE - grazeChance;
-        hitChance = Math.max(hitChance - grazeMinDifference, 0);
-        grazeChance = MIN_ATTACKRESULTCHANCE;
+export function checkCriticalHit(
+    abilityData: AbilityData,
+    props: EffectFunctionProps,
+) {
+    if (!abilityData.criticalChance || !abilityData.criticalBonus) {
+        return;
+    }
+    const abilityTargetContext =
+        props.abilityContext.abilityTargetContexts[props.abilityTargetIndex];
+    let criticalHitContext = abilityTargetContext.criticalHitContext;
+    if (!criticalHitContext) {
+        criticalHitContext = {
+            criticalHitRoll: 0,
+            isCriticalHit: false,
+            criticalBonus: abilityData.criticalBonus,
+            criticalChance: abilityData.criticalChance,
+        };
+        abilityTargetContext.criticalHitContext = criticalHitContext;
     }
 
-    if (critChance < MIN_ATTACKRESULTCHANCE) {
-        const critMinDifference = MIN_ATTACKRESULTCHANCE - critChance;
-        hitChance = Math.max(hitChance - critMinDifference, 0);
-        critChance = MIN_ATTACKRESULTCHANCE;
+    const criticalHitRoll = Math.round(RandomRange(1, 100));
+    if (criticalHitRoll <= criticalHitContext.criticalChance) {
+        criticalHitContext.isCriticalHit = true;
     }
-
-    const attackRoll = Math.round(RandomRange(1, 100));
-    let attackRollResult = "hit";
-    let abilityTrigger = AbilityTrigger.onActorAttackHit;
-    if (attackRoll <= grazeChance) {
-        attackRollResult = "graze";
-        abilityTrigger = AbilityTrigger.onActorAttackGraze;
-    } else if (attackRoll > grazeChance + hitChance) {
-        attackRollResult = "crit";
-        abilityTrigger = AbilityTrigger.onActorAttackCrit;
-    }
-
-    const attackContext = {
-        attackRoll,
-        attackRollResult,
-    } as AttackContext;
-    props.abilityContext.abilityTargetContexts[
-        props.abilityTargetIndex
-    ].attackContext = attackContext;
-
-    triggerFeatEffects(
-        {
-            target: props.target,
-            source: props.source,
-            abilityContext: props.abilityContext,
-            abilityTargetIndex: props.abilityTargetIndex,
-        },
-        abilityTrigger,
-    );
 }
 
 export function triggerFeatEffects(
@@ -172,9 +194,10 @@ export function calculateDamageEffect(
         props.abilityContext.abilityTargetContexts[props.abilityTargetIndex];
     let damageContext = abilityTargetContext.damageContext;
     if (!damageContext) {
-        const baseDamage = effectVariables.baseDamage || 0;
         damageContext = {
-            baseDamage,
+            minimumDamage: effectVariables.minDamage || 0,
+            maximumDamage: effectVariables.maxDamage || 0,
+            extraDamage: 0,
             totalDamage: 0,
             damageMultiplier: 1,
         } as DamageContext;
@@ -201,10 +224,25 @@ export function calculateDamageEffect(
         AbilityTrigger.onActorSufferDamage,
     );
 
-    damageContext.totalDamage += Math.max(
-        Math.floor(damageContext.baseDamage),
-        0,
+    const damageRoll = Math.max(
+        randomRangeInt(
+            damageContext.minimumDamage,
+            damageContext.maximumDamage,
+        ),
+        1,
     );
+
+    damageContext.totalDamage += damageRoll + damageContext.extraDamage;
+
+    const criticalHitContext = abilityTargetContext.criticalHitContext;
+    if (criticalHitContext && criticalHitContext.isCriticalHit) {
+        damageContext.totalDamage += criticalHitContext.criticalBonus;
+    }
+
+    if (abilityTargetContext.effectModifierContext) {
+        damageContext.damageMultiplier =
+            abilityTargetContext.effectModifierContext?.totalEffectModifier;
+    }
 }
 
 export function applyDamageEffect(props: EffectFunctionProps) {
@@ -215,20 +253,14 @@ export function applyDamageEffect(props: EffectFunctionProps) {
         return;
     }
 
-    const attackContext = abilityTargetContext.attackContext;
-    if (attackContext) {
-        const attackRollResult = attackContext.attackRollResult;
-        if (attackRollResult === "graze") {
-            damageContext.totalDamage *= 0.5;
-        } else if (attackRollResult === "crit") {
-            damageContext.totalDamage *= 2;
-        }
-    }
-
     const targetLifeAttribute = props.target.attributes.lifePoints;
+    const finalDamage = Math.max(
+        Math.round(damageContext.totalDamage * damageContext.damageMultiplier),
+        1,
+    );
 
     targetLifeAttribute.currentValue = clamp(
-        targetLifeAttribute.currentValue - damageContext.totalDamage,
+        targetLifeAttribute.currentValue - finalDamage,
         0,
         targetLifeAttribute.maximumValue,
     );
@@ -345,7 +377,7 @@ export function calculateAttributeModifier(
     props.target.attributes[attributeName].modifiers.push({
         descriptors,
         amount,
-    } as ActorAttributeModifier);
+    });
 }
 
 export function calculateContextVariableModifier(

@@ -72,13 +72,12 @@ export class RenderQueueEntryFloatingText implements RenderQueueEntry {
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/require-await
     public async initRenderQueueState(
         renderQueueState: RenderQueueState,
     ): Promise<void> {
         const gameScene = getGameScene();
-        const gameplayState = getGameplayState();
         const userInterfaceState = getUserInterfaceState();
-        const playerGuiComponentArray = getPlayerGuiComponentArray();
         const characterSpriteComponentArray =
             getCharacterSpriteComponentArray();
         const floatingTextComponentArray = getFloatingTextComponentArray();
@@ -225,7 +224,7 @@ export class RenderQueueEntrySpecialFX implements RenderQueueEntry {
             getCharacterSpriteComponentArray();
 
         for (const targetEntityId of this.targetEntityIds) {
-            stickerFactory
+            await stickerFactory
                 .createEntityFromFile(this.vfxUrl)
                 .then((stickerImageEntityId) => {
                     renderQueueState.entityIds.push(stickerImageEntityId);
@@ -260,6 +259,7 @@ export class RenderQueueEntrySpecialFX implements RenderQueueEntry {
 
     public tickRenderQueueState(
         renderQueueState: RenderQueueState,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         deltaTime: number,
     ): void {
         for (const entityId of renderQueueState.entityIds) {
@@ -302,14 +302,16 @@ export class RenderQueueEntrySpecialFX implements RenderQueueEntry {
         const stickerImageComponentArray = getStickerImageComponentArray();
 
         for (const entityId of renderQueueState.entityIds) {
-            Promise.resolve(stickerImageComponentArray[entityId]).then(
-                (specialFxStickerImage) => {
+            Promise.resolve(stickerImageComponentArray[entityId])
+                .then((specialFxStickerImage) => {
                     if (specialFxStickerImage) {
                         specialFxStickerImage.dispose();
                     }
                     removeEntity(world, entityId);
-                },
-            );
+                })
+                .catch((error) => {
+                    console.error(error);
+                });
         }
     }
 }
@@ -325,13 +327,17 @@ export class RenderQueueEntryWaitUntilDone implements RenderQueueEntry {
         }
     }
     public async initRenderQueueState(
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         renderQueueState: RenderQueueState,
     ): Promise<void> {}
 
     public tickRenderQueueState(
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         renderQueueState: RenderQueueState,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         deltaTime: number,
     ): void {}
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public clearRenderQueueState(renderQueueState: RenderQueueState): void {}
 }

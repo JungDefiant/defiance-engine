@@ -21,11 +21,14 @@
 		"type": "cone",
 		"range": 800
 	},
+	"criticalChance": 10,
+    "criticalBonus": 10,
 	"effectData": [
 		{
 			"id": "damage",
 			"variables": {
-				"baseDamage": 12
+				"minDamage": 8,
+				"maxDamage": 16
 			}
 		}
 	]

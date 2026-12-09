@@ -16,6 +16,7 @@ export default class CombatLog implements IHUD {
     private combatLogStack: Nullable<StackPanel> = null;
     private combatLogScrollbar: Nullable<ScrollBar> = null;
 
+    private readonly COMBAT_LOG_WIDTH = 320;
     private readonly SIZE_PER_COMBAT_LOG_ENTRY = 32;
 
     public createHudRoot(): Container {
@@ -23,7 +24,7 @@ export default class CombatLog implements IHUD {
         combatLogUI.color = Themes.primary1;
         combatLogUI.background = `${Themes.primary3}${Themes.dialogueBackgroundOpacity}`;
         combatLogUI.thickness = 1;
-        combatLogUI.widthInPixels = 160;
+        combatLogUI.widthInPixels = this.COMBAT_LOG_WIDTH;
         combatLogUI.heightInPixels = 180;
         combatLogUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
         combatLogUI.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
@@ -50,7 +51,7 @@ export default class CombatLog implements IHUD {
         combatLogHeader.color = Themes.primary1;
         combatLogHeader.background = Themes.primary3;
         combatLogHeader.thickness = 1;
-        combatLogHeader.widthInPixels = 160;
+        combatLogHeader.widthInPixels = this.COMBAT_LOG_WIDTH;
         combatLogHeader.heightInPixels = 20;
         combatLogHeader.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
 
@@ -64,8 +65,8 @@ export default class CombatLog implements IHUD {
         const combatLogLabel = new TextBlock("ui_combatLogLabel", "COMBAT LOG");
         combatLogLabel.color = Themes.neutral2;
         combatLogLabel.style = Themes.typography.header4;
-        combatLogLabel.width = 100;
-        combatLogLabel.height = 100;
+        combatLogLabel.width = 1;
+        combatLogLabel.height = 1;
         combatLogLabel.textVerticalAlignment =
             Control.VERTICAL_ALIGNMENT_CENTER;
         combatLogLabel.textHorizontalAlignment =
@@ -79,7 +80,7 @@ export default class CombatLog implements IHUD {
         combatLogScroll.horizontalAlignment =
             Control.HORIZONTAL_ALIGNMENT_CENTER;
         combatLogScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
-        combatLogScroll.widthInPixels = 160;
+        combatLogScroll.widthInPixels = this.COMBAT_LOG_WIDTH;
         combatLogScroll.heightInPixels = 160;
         combatLogScroll.alpha = 1;
         return combatLogScroll;
