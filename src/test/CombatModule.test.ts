@@ -1,3 +1,4 @@
+//AI generated tests using DeepSeek LLM
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ─── Module mocks (must come before importing CombatModule) ─────────────────
@@ -130,28 +131,28 @@ import {
   calculateAbilityEffects,
   calculateTotalAttributeValue,
   performAttackRoll,
-} from './EffectModule';
+} from '../modules/EffectModule';
 import {
   renderAbilityEffects,
   renderHitVFX,
   startRenderQueue,
-} from './RenderModule';
-import { disposeEnemyEntities, resetPlayerActorState } from './CharacterModule';
-import { clearCombatHudEntries } from './UserInterfaceModule';
-import { clearAllTargetSlots, releaseTargetSlots } from './ActorBehaviorModule';
+} from '../modules/RenderModule';
+import { disposeEnemyEntities, resetPlayerActorState } from '../modules/CharacterModule';
+import { clearCombatHudEntries } from '../modules/UserInterfaceModule';
+import { clearAllTargetSlots, releaseTargetSlots } from '../modules/ActorBehaviorModule';
 import {
   getControlState,
   getGameplayState,
   getGameScene,
   getUserInterfaceState,
-} from './GameStateModule';
+} from '../modules/GameStateModule';
 import {
   getActorStateComponentArray,
   getComponentRegistry,
-} from './ComponentModule';
-import { setCombatGameMode, setExploreGameMode } from './SceneModule';
-import { clearActionPause, resetCombatModeActionManager } from './ControlModule';
-import { checkEventByTrigger } from './EventModule';
+} from '../modules/ComponentModule';
+import { setCombatGameMode, setExploreGameMode } from '../modules/SceneModule';
+import { clearActionPause, resetCombatModeActionManager } from '../modules/ControlModule';
+import { checkEventByTrigger } from '../modules/EventModule';
 import {
   startCombat,
   endCombat,
@@ -169,7 +170,7 @@ import {
   getRandomTarget,
   getLowestLifeTarget,
   getTargetEntityIdsByActionTargetType,
-} from './CombatModule';
+} from '../modules/CombatModule';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+//AI generated tests using DeepSeek LLM
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ─── Module mocks ───────────────────────────────────────────────────────────

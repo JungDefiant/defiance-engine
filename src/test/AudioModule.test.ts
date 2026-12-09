@@ -1,8 +1,8 @@
 //AI generated tests using DeepSeek LLM
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CreateSoundAsync, CreateStreamingSoundAsync } from '@babylonjs/core';
-import { getAudioState, getCampaignState } from './GameStateModule';
-import { playSFX, playMusic } from './AudioModule';
+import { getAudioState, getCampaignState } from '../modules/GameStateModule';
+import { playSFX, playMusic } from '../modules/AudioModule';
 
 vi.mock('@babylonjs/core', () => ({
   CreateSoundAsync: vi.fn(),
