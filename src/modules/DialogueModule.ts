@@ -2,22 +2,24 @@ import {
     ConditionFunction,
     DialogueLine,
     DialogueNode,
-    DialogueOptionLine,
 } from "src/types/GameTypes";
-import { startCombat } from "./CombatModule";
+import { spawnEncounterAtNode } from "./CombatModule";
 import {
     getCampaignState,
     getControlState,
     getDialogueState,
+    getGameScene,
     getUserInterfaceState,
 } from "./GameStateModule";
 import DialogueHUD from "src/gui/DialogueHUD";
-import { Vector3 } from "@babylonjs/core";
+import { UniversalCamera, Vector3 } from "@babylonjs/core";
 import grammar from "src/parser/DialogueParser.ohm-bundle";
 import { getPublicRoot } from "./Utils";
-import { PAUSE_DIALOGUE } from "src/constants/GeneralConstants";
+import { ISO_CAM_OFFSET, PAUSE_DIALOGUE } from "src/constants/GeneralConstants";
 import { setDialogueGameMode, setExploreGameMode } from "./SceneModule";
 import { checkEventByTrigger } from "./EventModule";
+import { playMusic, playSFX } from "./AudioModule";
+import { getActorStateComponentArray } from "./ComponentModule";
 
 export async function loadDialogueMap(dialogueId: string): Promise<void> {
     const dialogueState = getDialogueState();
@@ -48,7 +50,7 @@ export async function loadDialogueMap(dialogueId: string): Promise<void> {
     }
 }
 
-export async function startDialogue(dialogueNodeId: string): Promise<void> {
+export function startDialogue(dialogueNodeId: string): void {
     const userInterfaceState = getUserInterfaceState();
     const dialogueState = getDialogueState();
     const controlState = getControlState();
@@ -193,21 +195,42 @@ export function runCommand(id: number, line: DialogueLine) {
     }
 
     switch (line.cmd) {
-        case "setnumbervar":
-            setNumberVariableDialogueCommand(
-                line.vars[0] as string,
-                line.vars[1] as number,
-            );
-            break;
-        case "setstringvar":
+        case "setStringVar":
             setStringVariableDialogueCommand(
                 line.vars[0] as string,
                 line.vars[1] as string,
             );
             break;
-        case "startcombat":
-            startCombatDialogueCommand(line.vars[0] as string);
-            return;
+        case "setNumberVar":
+            setNumberVariableDialogueCommand(
+                line.vars[0] as string,
+                line.vars[1] as number,
+            );
+            break;
+        case "modifyNumberVar":
+            modifyNumberVariableDialogueCommand(
+                line.vars[0] as string,
+                line.vars[1] as number,
+            );
+            break;
+        case "moveCameraToActor":
+            moveCameraToActorByNameDialogueCommand(line.vars[0] as string);
+            break;
+        case "moveCameraToPosition":
+            moveCameraToPositionDialogueCommand(line.vars[0] as Vector3);
+            break;
+        case "setCameraToPosition":
+            setCameraToPositionDialogueCommand(line.vars[0] as Vector3);
+            break;
+        case "spawnEncounter":
+            spawnEncounter(line.vars[0] as string, line.vars[1] as string);
+            break;
+        case "playSound":
+            playSoundDialogueCommand(line.vars[0] as string);
+            break;
+        case "playMusic":
+            playMusicDialogueCommand(line.vars[0] as string);
+            break;
     }
 
     const nextLineId = id + 1;
@@ -220,8 +243,6 @@ export function runCommand(id: number, line: DialogueLine) {
     runLine(nextLineId);
 }
 
-function setFlagDialogueCommand(flag: string) {}
-
 function setStringVariableDialogueCommand(name: string, value: string) {
     const campaignState = getCampaignState();
     campaignState.storyVariableMap.set(name, value);
@@ -232,13 +253,67 @@ function setNumberVariableDialogueCommand(name: string, value: number) {
     campaignState.storyVariableMap.set(name, value);
 }
 
-function setSpeakerDialogueCommand(charId: string) {}
+function modifyNumberVariableDialogueCommand(name: string, value: number) {
+    const campaignState = getCampaignState();
+    const storyVariableValue = campaignState.storyVariableMap.get(
+        name,
+    ) as number;
+    if (storyVariableValue) {
+        campaignState.storyVariableMap.set(name, storyVariableValue + value);
+    }
+}
 
-function playSoundDialogueCommand(soundUrl: string) {}
+function moveCameraToActorByNameDialogueCommand(targetName: string) {
+    const controlState = getControlState();
+    const actorStateComponentArray = getActorStateComponentArray();
+    const actorState = actorStateComponentArray.find((actorState) => {
+        if (actorState && actorState.name) {
+            return actorState.name === targetName;
+        } else {
+            return false;
+        }
+    });
+    if (actorState) {
+        controlState.currentCameraTargetEntityId = actorState.entityId;
+    }
+}
 
-function startCombatDialogueCommand(encounterId: string) {
-    endDialogue(false);
-    startCombat(encounterId);
+function moveCameraToPositionDialogueCommand(position: Vector3) {
+    const controlState = getControlState();
+    controlState.currentCameraTarget = position;
+}
+
+function setCameraToPositionDialogueCommand(position: Vector3) {
+    const camera = getGameScene().activeCamera as UniversalCamera;
+    if (camera) {
+        const controlState = getControlState();
+        controlState.currentCameraTarget = null;
+        controlState.currentCameraTargetEntityId = -1;
+        const focusTarget = position.clone();
+        camera.position.copyFrom(focusTarget.add(ISO_CAM_OFFSET));
+        camera.setTarget(focusTarget);
+    }
+}
+
+function spawnEncounter(encounterId: string, nodeId: string) {
+    // Spawns enemies
+    Promise.resolve(spawnEncounterAtNode(encounterId, nodeId)).catch(
+        (error) => {
+            console.error(error);
+        },
+    );
+}
+
+function playMusicDialogueCommand(musicId: string) {
+    Promise.resolve(playMusic(musicId)).catch((error) => {
+        console.error(error);
+    });
+}
+
+function playSoundDialogueCommand(sfxId: string) {
+    Promise.resolve(playSFX(sfxId)).catch((error) => {
+        console.error(error);
+    });
 }
 
 export function initSemantics() {
@@ -271,7 +346,7 @@ export function initSemantics() {
                             return [];
                     }
                 }) as DialogueLine[],
-            } as DialogueNode;
+            };
         },
     });
 
@@ -282,7 +357,7 @@ export function initSemantics() {
                 character: char.getString(),
                 text: txt.getString(),
                 condition: () => true,
-            } as DialogueLine;
+            };
         },
         Line_condition(cond, _, char, __, txt) {
             const condition = cond.parseConditional();
@@ -307,13 +382,13 @@ export function initSemantics() {
                             text,
                             destinationNode: moveto,
                             condition,
-                        } as DialogueOptionLine;
+                        };
                     } else {
                         return {
                             text: choice.child(1).getString(),
                             destinationNode: choice.child(2).getString(),
                             condition: () => true,
-                        } as DialogueOptionLine;
+                        };
                     }
                 }),
             } as DialogueLine;
@@ -346,19 +421,59 @@ export function initSemantics() {
                 condition: () => true,
             };
         },
-        MoveCam(cmd, var1, var2) {
+        ModifyNumberVar(cmd, var1, var2) {
             return {
                 type: "Cmd",
                 cmd: cmd.sourceString,
-                vars: [var1.getVector(), var2.getVector()],
+                vars: [var1.child(1).getString(), var2.child(1).getNumber()],
                 condition: () => true,
             };
         },
-        StartCombat(cmd, var1) {
+        MoveCameraToActor(cmd, var1) {
             return {
                 type: "Cmd",
                 cmd: cmd.sourceString,
-                vars: [var1.child(1).sourceString],
+                vars: [var1.child(1).getString()],
+                condition: () => true,
+            };
+        },
+        MoveCameraToPosition(cmd, var1) {
+            return {
+                type: "Cmd",
+                cmd: cmd.sourceString,
+                vars: [var1.getVector3()],
+                condition: () => true,
+            };
+        },
+        SetCameraToPosition(cmd, var1) {
+            return {
+                type: "Cmd",
+                cmd: cmd.sourceString,
+                vars: [var1.getVector3()],
+                condition: () => true,
+            };
+        },
+        SpawnEncounter(cmd, var1, var2) {
+            return {
+                type: "Cmd",
+                cmd: cmd.sourceString,
+                vars: [var1.child(1).getString(), var2.child(1).sourceString],
+                condition: () => true,
+            };
+        },
+        PlaySound(cmd, var1) {
+            return {
+                type: "Cmd",
+                cmd: cmd.sourceString,
+                vars: [var1.child(1).getString()],
+                condition: () => true,
+            };
+        },
+        PlayMusic(cmd, var1) {
+            return {
+                type: "Cmd",
+                cmd: cmd.sourceString,
+                vars: [var1.child(1).getString()],
                 condition: () => true,
             };
         },
@@ -377,11 +492,15 @@ export function initSemantics() {
     });
 
     dialogueState.semantics.addOperation<number>("getNumber()", {
-        Number(_) {
-            return parseFloat(this.sourceString);
+        Number(neg, num) {
+            if (neg.sourceString) {
+                return parseFloat(`-${num.sourceString}`);
+            } else {
+                return parseFloat(num.sourceString);
+            }
         },
         NumberVar(_, num, __) {
-            return parseFloat(num.sourceString);
+            return num.getNumber();
         },
     });
 

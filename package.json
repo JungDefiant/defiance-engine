@@ -8,6 +8,7 @@
 		"build-pages": "tsc && vite build --base=/defiance-engine/",
 		"build-itch": "tsc && vite build",
 		"preview": "vite preview",
+		"lint": "npx eslint .",
 		"generateOhm": "npx ohm generateBundles --withTypes --esm 'src/parser/*.ohm'",
 		"test": "vitest",
 		"test:run": "vitest run",
@@ -30,12 +31,15 @@
 		"vite-tsconfig-paths": "^6.1.1"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@ohm-js/cli": "^2.0.1",
 		"@types/node": "^24.11.0",
 		"@vitest/coverage-v8": "^5.1.2",
 		"esbuild": "^0.28.1",
+		"eslint": "^10.16.0",
 		"queue-typescript": "^1.0.1",
 		"typescript": "~5.9.3",
+		"typescript-eslint": "^8.75.0",
 		"vite": "^8.0.16",
 		"vitest": "^5.1.2"
 	},

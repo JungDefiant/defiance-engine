@@ -53,7 +53,7 @@ export default class ActorBehaviorSystem implements GameSystem {
             behaviorComponentArray,
             actorStateComponentArray,
         ])) {
-            if (entityId === getGameplayState().selectedPlayerEID) {
+            if (entityId === getGameplayState().selectedPlayerEntityId) {
                 continue;
             }
 
@@ -131,7 +131,7 @@ export default class ActorBehaviorSystem implements GameSystem {
             );
             behaviorFunction({
                 actorState,
-            } as ActorBehaviorFunctionProps);
+            });
 
             return;
         }

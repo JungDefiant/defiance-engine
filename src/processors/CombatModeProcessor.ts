@@ -23,7 +23,7 @@ export class CombatStateProcessor implements Processor {
             Inactive: () => {
                 // Check if enemy has entered line of sight
                 const gameplayState = getGameplayState();
-                for (let entityId of gameplayState.enemyEntityIds) {
+                for (const entityId of gameplayState.enemyEntityIds) {
                     if (isActorVisibleToParty(entityId)) {
                         gameplayState.combatState = "Active";
                         setTacticalPause(true);
@@ -35,7 +35,7 @@ export class CombatStateProcessor implements Processor {
             Active: () => {
                 // Check if there are anymore enemies in line of sight
                 const gameplayState = getGameplayState();
-                for (let entityId of gameplayState.enemyEntityIds) {
+                for (const entityId of gameplayState.enemyEntityIds) {
                     if (isActorVisibleToParty(entityId)) {
                         return;
                     }

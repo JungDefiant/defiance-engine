@@ -35,6 +35,9 @@ export interface AbilityData {
     recovery?: number;
     cost?: number;
     costAttribute?: string;
+    keyAttributes?: string[];
+    criticalChance?: number;
+    criticalBonus?: number;
     maxCharges?: number;
     itemId?: string;
     iconURL?: string;
@@ -70,9 +73,9 @@ export enum AbilityTrigger {
     onActorGrantHealing = "onActorGrantHealing",
     onActorLifeModify = "onActorLifeModify",
     onActorDefeat = "onActorDefeated",
-    onActorAttackGraze = "onActorAttackGraze",
     onActorAttackHit = "onActorAttackHit",
     onActorAttackCrit = "onActorAttackCrit",
+    onEffectModifierCalculation = "onEffectModifierCalculation",
 }
 
 export enum AbilityDescriptor {

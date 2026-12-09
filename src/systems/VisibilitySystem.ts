@@ -19,7 +19,7 @@ import {
     VISIBILITY_MIN_VISIBLE_ALPHA,
     VISIBILITY_UPDATE_INTERVAL_SECONDS,
 } from "src/constants/RenderConstants";
-import { AbstractMesh, Ray, UniversalCamera, Vector3 } from "@babylonjs/core";
+import { Ray, UniversalCamera, Vector3 } from "@babylonjs/core";
 
 export default class VisibilitySystem implements GameSystem {
     private accumulatedTime: number = 0;
@@ -117,8 +117,8 @@ export default class VisibilitySystem implements GameSystem {
             isObstacleMesh(mesh),
         );
 
-        if (pickResult?.hit && pickResult.pickedMesh) {
-            let targetVisibility = 0.25;
+        if (pickResult && pickResult.hit && pickResult.pickedMesh) {
+            const targetVisibility = 0.25;
             const mesh = pickResult.pickedMesh;
             this.obstacleVisibilityTargets.set(mesh.uniqueId, targetVisibility);
         }

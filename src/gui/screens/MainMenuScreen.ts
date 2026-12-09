@@ -40,7 +40,7 @@ export class MainMenuScreen {
             thisMainMenu.music =
                 await thisMainMenu.audioEngine.createStreamingSoundAsync(
                     "mainmenu_music",
-                    "data/audio/music/voidwalker_azureglitch.mp3",
+                    "audio/music/voidwalker_azureglitch.mp3",
                     { loop: true, autoplay: true },
                 );
         })();
@@ -85,7 +85,6 @@ export class MainMenuScreen {
             isCentered: true,
             text: "NEW GAME",
             sfxId: "sfx_confirm.wav",
-            sfxBaseUrl: "audio/sfx",
         });
         newGameButton.color = Themes.primary1;
         newGameButton.background = Themes.primary3;

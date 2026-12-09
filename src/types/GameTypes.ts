@@ -11,7 +11,9 @@ export class ControlSettings {
     switchPlayerLeft: number = "D".charCodeAt(0);
     switchPlayerRight: number = "F".charCodeAt(0);
     tacticalPause: number = 32;
-    debugStartCombat: number = "C".charCodeAt(0);
+    debugStartCombat: number = "Z".charCodeAt(0);
+    debugStartDialogue: number = "X".charCodeAt(0);
+    openPauseScreen: number = "C".charCodeAt(0);
 }
 
 export interface LoadedCampaignJson {
