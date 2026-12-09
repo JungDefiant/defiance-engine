@@ -1,15 +1,15 @@
 //AI generated tests using DeepSeek LLM
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CreateSoundAsync, CreateStreamingSoundAsync } from '@babylonjs/core';
-import { getAudioState, getCampaignState } from '../modules/GameStateModule';
-import { playSFX, playMusic } from '../modules/AudioModule';
+import { getAudioState, getCampaignState } from 'src/modules/GameStateModule';
+import { playSFX, playMusic } from 'src/modules/AudioModule';
 
 vi.mock('@babylonjs/core', () => ({
   CreateSoundAsync: vi.fn(),
   CreateStreamingSoundAsync: vi.fn(),
 }));
 
-vi.mock('./GameStateModule', () => ({
+vi.mock('src/modules/GameStateModule', () => ({
   getAudioState: vi.fn(),
   getCampaignState: vi.fn(),
 }));
@@ -44,9 +44,9 @@ describe('playSFX', () => {
     const sound = makeSound();
     vi.mocked(CreateSoundAsync).mockResolvedValue(sound as any);
 
-    await playSFX('laser', 'assets/sfx');
+    await playSFX('laser');
 
-    expect(CreateSoundAsync).toHaveBeenCalledWith('laser', 'assets/sfx/laser');
+    expect(CreateSoundAsync).toHaveBeenCalledWith('laser', './audio/sfx/laser');
     expect(audioState.sfxMap.get('laser')).toBe(sound);
     expect(audioState.audioEngine.unlockAsync).toHaveBeenCalledOnce();
     expect(sound.play).toHaveBeenCalledOnce();
@@ -56,7 +56,7 @@ describe('playSFX', () => {
     const cached = makeSound();
     audioState.sfxMap.set('laser', cached);
 
-    await playSFX('laser', 'assets/sfx');
+    await playSFX('laser');
 
     expect(CreateSoundAsync).not.toHaveBeenCalled();
     expect(audioState.sfxMap.get('laser')).toBe(cached);
@@ -69,9 +69,9 @@ describe('playSFX', () => {
     const sound = makeSound();
     vi.mocked(CreateSoundAsync).mockResolvedValue(sound as any);
 
-    await playSFX('laser', 'assets/sfx');
+    await playSFX('laser');
 
-    expect(CreateSoundAsync).toHaveBeenCalledWith('laser', 'assets/sfx/laser');
+    expect(CreateSoundAsync).toHaveBeenCalledWith('laser', './audio/sfx/laser');
     expect(sound.play).toHaveBeenCalledOnce();
   });
 
@@ -84,7 +84,7 @@ describe('playSFX', () => {
     });
     vi.mocked(CreateSoundAsync).mockResolvedValue(sound as any);
 
-    await playSFX('laser', 'assets/sfx');
+    await playSFX('laser');
 
     expect(order).toEqual(['unlock', 'play']);
   });
@@ -94,7 +94,7 @@ describe('playSFX', () => {
     vi.mocked(CreateSoundAsync).mockResolvedValue(sound as any);
     audioState.audioEngine.unlockAsync.mockRejectedValue(new Error('locked'));
 
-    await expect(playSFX('laser', 'assets/sfx')).rejects.toThrow('locked');
+    await expect(playSFX('laser')).rejects.toThrow('locked');
     expect(sound.play).not.toHaveBeenCalled();
     // NOTE: the sound is cached before the unlock await.
     expect(audioState.sfxMap.get('laser')).toBe(sound);
@@ -103,7 +103,7 @@ describe('playSFX', () => {
   it('propagates CreateSoundAsync rejection without caching or unlocking', async () => {
     vi.mocked(CreateSoundAsync).mockRejectedValue(new Error('load fail'));
 
-    await expect(playSFX('laser', 'assets/sfx')).rejects.toThrow('load fail');
+    await expect(playSFX('laser')).rejects.toThrow('load fail');
     expect(audioState.sfxMap.size).toBe(0);
     expect(audioState.audioEngine.unlockAsync).not.toHaveBeenCalled();
   });
@@ -116,8 +116,8 @@ describe('playSFX', () => {
       .mockResolvedValueOnce(b as any);
 
     await Promise.all([
-      playSFX('laser', 'assets/sfx'),
-      playSFX('laser', 'assets/sfx'),
+      playSFX('laser'),
+      playSFX('laser'),
     ]);
 
     expect(CreateSoundAsync).toHaveBeenCalledTimes(2);
@@ -125,15 +125,6 @@ describe('playSFX', () => {
     expect(a.play).toHaveBeenCalledOnce();
     // The losing sound is orphaned but still plays — a real bug to flag.
     expect(b.play).toHaveBeenCalledOnce();
-  });
-
-  it('documents the double-slash when baseUrl ends with "/"', async () => {
-    const sound = makeSound();
-    vi.mocked(CreateSoundAsync).mockResolvedValue(sound as any);
-
-    await playSFX('laser', 'assets/sfx/');
-
-    expect(CreateSoundAsync).toHaveBeenCalledWith('laser', 'assets/sfx//laser');
   });
 });
 
@@ -156,7 +147,7 @@ describe('playMusic', () => {
 
     expect(CreateStreamingSoundAsync).toHaveBeenCalledWith(
       'theme',
-      'data/audio/music/theme',
+      './audio/music/theme',
       { loop: true },
     );
     expect(audioState.musicMap.get('theme')).toBe(music);
@@ -220,15 +211,5 @@ describe('playMusic', () => {
     await expect(playMusic('theme')).rejects.toThrow('load fail');
     expect(audioState.musicMap.size).toBe(0);
     expect(audioState.currentMusic).toBeUndefined();
-  });
-
-  it('calls getCampaignState even though the result is never used (dead call)', async () => {
-    const music = makeSound();
-    vi.mocked(CreateStreamingSoundAsync).mockResolvedValue(music as any);
-
-    await playMusic('theme');
-    await flush();
-
-    expect(getCampaignState).toHaveBeenCalledOnce();
   });
 });

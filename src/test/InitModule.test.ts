@@ -37,22 +37,22 @@ vi.mock('src/scenes/MainMenuScene', () => ({
   }),
 }));
 
-vi.mock('./SceneModule', () => ({
+vi.mock('src/modules/SceneModule', () => ({
   initAudioState: vi.fn(),
   initGameplayState: vi.fn(),
   initGameScene: vi.fn(),
 }));
 
-vi.mock('./GameStateModule', () => ({
+vi.mock('src/modules/GameStateModule', () => ({
   getCampaignState: vi.fn(),
   getGameScene: vi.fn(),
   getSystemRegistry: vi.fn(),
   getUserInterfaceScene: vi.fn(),
 }));
 
-vi.mock('./Utils', () => ({ getPublicRoot: vi.fn(() => '/root') }));
+vi.mock('src/modules/Utils', () => ({ getPublicRoot: vi.fn(() => '/root') }));
 
-vi.mock('./AssetModule', () => ({
+vi.mock('src/modules/AssetModule', () => ({
   buildAssetManifest: vi.fn(),
   preloadAssets: vi.fn(),
 }));
@@ -98,15 +98,15 @@ import {
   initAudioState,
   initGameplayState,
   initGameScene,
-} from './SceneModule';
+} from 'src/modules/SceneModule';
 import {
   getCampaignState,
   getGameScene,
   getSystemRegistry,
   getUserInterfaceScene,
-} from './GameStateModule';
-import { getPublicRoot } from './Utils';
-import { buildAssetManifest, preloadAssets } from './AssetModule';
+} from 'src/modules/GameStateModule';
+import { getPublicRoot } from 'src/modules/Utils';
+import { buildAssetManifest, preloadAssets } from 'src/modules/AssetModule';
 import {
   gotoMainMenu,
   closeMainMenu,
@@ -118,7 +118,7 @@ import {
   registerComponentArrays,
   registerProcessorArrays,
   startFactories,
-} from './InitModule';
+} from 'src/modules/InitModule';
 
 // ─── Setup helpers ──────────────────────────────────────────────────────────
 

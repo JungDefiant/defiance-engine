@@ -1,13 +1,16 @@
-//AI generated tests using DeepSeek LLM
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ─── Module mocks (must come before importing CombatModule) ─────────────────
 
-vi.mock('@babylonjs/core', () => ({
-  RandomRange: vi.fn(),
-  Vector3: { Zero: () => ({ x: 0, y: 0, z: 0 }) },
-  Nullable: undefined,
-}));
+vi.mock('@babylonjs/core', () => {
+  class Vector3 {
+    constructor(public x = 0, public y = 0, public z = 0) {}
+    add(other: { x: number; y: number; z: number }) {
+      return new Vector3(this.x + other.x, this.y + other.y, this.z + other.z);
+    }
+  }
+  return { RandomRange: vi.fn(), Vector3, Nullable: undefined };
+});
 
 vi.mock('tsyringe', () => ({
   container: { resolve: vi.fn() },
@@ -47,7 +50,10 @@ vi.mock('src/constants/CombatConstants', () => ({
 vi.mock('src/types/AbilityTypes', () => ({
   AbilityDescriptor: { attack: 'attack', ranged: 'ranged', melee: 'melee' },
   AbilityTarget: { self: 'self', ally: 'ally', enemy: 'enemy' },
-  AbilityTrigger: { onActionPerform: 'onActionPerform' },
+  AbilityTrigger: {
+    onActionPerform: 'onActionPerform',
+    onActorAttackHit: 'onActorAttackHit',
+  },
   LoadoutSlotKey: {
     weapon1: 'weapon1',
     weapon2: 'weapon2',
@@ -60,62 +66,65 @@ vi.mock('src/types/BehaviorTypes', () => ({
   TacticCondition: { random: 'random', lowestLife: 'lowestLife' },
 }));
 
-vi.mock('./EffectModule', () => ({
+vi.mock('src/modules/EffectModule', () => ({
   applyAbilityEffects: vi.fn(),
   calculateAbilityEffects: vi.fn(),
+  calculateEffectModifier: vi.fn(),
   calculateTotalAttributeValue: vi.fn(),
-  performAttackRoll: vi.fn(),
+  checkCriticalHit: vi.fn(),
+  triggerFeatEffects: vi.fn(),
 }));
 
-vi.mock('./RenderModule', () => ({
+vi.mock('src/modules/RenderModule', () => ({
   renderAbilityEffects: vi.fn(),
   renderHitVFX: vi.fn(),
   startRenderQueue: vi.fn(),
 }));
 
-vi.mock('./CharacterModule', () => ({
+vi.mock('src/modules/CharacterModule', () => ({
   disposeEnemyEntities: vi.fn(),
   resetPlayerActorState: vi.fn(),
 }));
 
-vi.mock('./UserInterfaceModule', () => ({
+vi.mock('src/modules/UserInterfaceModule', () => ({
   clearCombatHudEntries: vi.fn(),
 }));
 
-vi.mock('./ActorBehaviorModule', () => ({
+vi.mock('src/modules/ActorBehaviorModule', () => ({
   clearAllTargetSlots: vi.fn(),
   releaseTargetSlots: vi.fn(),
 }));
 
-vi.mock('./GameStateModule', () => ({
+vi.mock('src/modules/GameStateModule', () => ({
   getControlState: vi.fn(),
   getGameplayState: vi.fn(),
   getGameScene: vi.fn(),
   getUserInterfaceState: vi.fn(),
 }));
 
-vi.mock('./FactoryModule', () => ({ getEnemyFactory: vi.fn() }));
+vi.mock('src/modules/FactoryModule', () => ({ getEnemyFactory: vi.fn() }));
 
-vi.mock('./ComponentModule', () => ({
+vi.mock('src/modules/ComponentModule', () => ({
   getActorStateComponentArray: vi.fn(),
   getComponentRegistry: vi.fn(),
 }));
 
-vi.mock('./SceneModule', () => ({
+vi.mock('src/modules/SceneModule', () => ({
+  getSceneNode: vi.fn(),
   setCombatGameMode: vi.fn(),
   setExploreGameMode: vi.fn(),
 }));
 
-vi.mock('./ControlModule', () => ({
+vi.mock('src/modules/ControlModule', () => ({
   clearActionPause: vi.fn(),
   resetCombatModeActionManager: vi.fn(),
 }));
 
-vi.mock('./EventModule', () => ({ checkEventByTrigger: vi.fn() }));
+vi.mock('src/modules/EventModule', () => ({ checkEventByTrigger: vi.fn() }));
 
 // ─── Imports (after mocks) ──────────────────────────────────────────────────
 
-import { RandomRange } from '@babylonjs/core';
+import { RandomRange, Vector3 } from '@babylonjs/core';
 import { container } from 'tsyringe';
 import { query, removeEntity } from 'bitecs';
 import { ComponentRegistry } from 'src/registries/ComponentRegistry';
@@ -129,30 +138,46 @@ import { TacticCondition } from 'src/types/BehaviorTypes';
 import {
   applyAbilityEffects,
   calculateAbilityEffects,
+  calculateEffectModifier,
   calculateTotalAttributeValue,
-  performAttackRoll,
-} from '../modules/EffectModule';
+  checkCriticalHit,
+  triggerFeatEffects,
+} from 'src/modules/EffectModule';
 import {
   renderAbilityEffects,
   renderHitVFX,
   startRenderQueue,
-} from '../modules/RenderModule';
-import { disposeEnemyEntities, resetPlayerActorState } from '../modules/CharacterModule';
-import { clearCombatHudEntries } from '../modules/UserInterfaceModule';
-import { clearAllTargetSlots, releaseTargetSlots } from '../modules/ActorBehaviorModule';
+} from 'src/modules/RenderModule';
+import {
+  disposeEnemyEntities,
+  resetPlayerActorState,
+} from 'src/modules/CharacterModule';
+import { clearCombatHudEntries } from 'src/modules/UserInterfaceModule';
+import {
+  clearAllTargetSlots,
+  releaseTargetSlots,
+} from 'src/modules/ActorBehaviorModule';
 import {
   getControlState,
   getGameplayState,
   getGameScene,
   getUserInterfaceState,
-} from '../modules/GameStateModule';
+} from 'src/modules/GameStateModule';
+import { getEnemyFactory } from 'src/modules/FactoryModule';
 import {
   getActorStateComponentArray,
   getComponentRegistry,
-} from '../modules/ComponentModule';
-import { setCombatGameMode, setExploreGameMode } from '../modules/SceneModule';
-import { clearActionPause, resetCombatModeActionManager } from '../modules/ControlModule';
-import { checkEventByTrigger } from '../modules/EventModule';
+} from 'src/modules/ComponentModule';
+import {
+  getSceneNode,
+  setCombatGameMode,
+  setExploreGameMode,
+} from 'src/modules/SceneModule';
+import {
+  clearActionPause,
+  resetCombatModeActionManager,
+} from 'src/modules/ControlModule';
+import { checkEventByTrigger } from 'src/modules/EventModule';
 import {
   startCombat,
   endCombat,
@@ -170,17 +195,22 @@ import {
   getRandomTarget,
   getLowestLifeTarget,
   getTargetEntityIdsByActionTargetType,
-} from '../modules/CombatModule';
+  spawnEncounterAtNode,
+} from 'src/modules/CombatModule';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 type CombatState = 'Inactive' | 'Active' | 'Gameover';
 
-const makeControlState = () => ({
-  actionManager: { dispose: vi.fn() } as any,
-  actionPauseSet: new Set<string>(),
-  renderPauseSet: new Set<string>(),
-});
+const makeControlState = () => {
+  const dispose = vi.fn();
+  return {
+    actionManager: { dispose } as any,
+    actionPauseSet: new Set<string>(),
+    renderPauseSet: new Set<string>(),
+    disposeSpy: dispose,
+  };
+};
 
 const makeGameplayState = (overrides: Record<string, unknown> = {}) => ({
   combatState: 'Inactive' as CombatState,
@@ -202,6 +232,7 @@ const makeAttributes = (overrides: Record<string, unknown> = {}) => ({
 
 const makeActorState = (overrides: Record<string, unknown> = {}) => ({
   entityId: 0,
+  name: 'Actor',
   isDefeated: false,
   attributes: makeAttributes(),
   actionData: new Map<string, unknown>(),
@@ -302,6 +333,7 @@ describe('endCombat', () => {
     const controlState = makeControlState();
     vi.mocked(getControlState).mockReturnValue(controlState as any);
 
+    // Capture before the call — the SUT nulls actionManager.
     const disposeSpy = controlState.actionManager.dispose;
 
     endCombat();
@@ -428,7 +460,9 @@ describe('getTargetBasedOnCondition', () => {
     const registry = makeRegistry();
     const arr: any[] = [];
     arr[42] = makeActorState({
-      attributes: makeAttributes({ life: { currentValue: 30, maximumValue: 100 } }),
+      attributes: makeAttributes({
+        life: { currentValue: 30, maximumValue: 100 },
+      }),
     });
     registry.getComponentArrayByComponentId.mockReturnValue(arr);
 
@@ -460,7 +494,9 @@ describe('getValidatedPlayerAction', () => {
         makeGameplayState({ combatState: state }) as any,
       );
       const registry = makeRegistry();
-      expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+      expect(
+        getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+      ).toBeNull();
       expect(registry.getComponentByEntityId).not.toHaveBeenCalled();
     },
   );
@@ -472,7 +508,9 @@ describe('getValidatedPlayerAction', () => {
     const registry = makeRegistry();
     registry.getComponentByEntityId.mockReturnValue(undefined);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBeNull();
   });
 
   it('returns null when no action is bound to the slot', () => {
@@ -482,7 +520,9 @@ describe('getValidatedPlayerAction', () => {
     const registry = makeRegistry();
     registry.getComponentByEntityId.mockReturnValue(makeActorState());
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBeNull();
   });
 
   it('returns null when the trigger is not onActionPerform', () => {
@@ -491,11 +531,15 @@ describe('getValidatedPlayerAction', () => {
     );
     const registry = makeRegistry();
     const actor = makeActorState({
-      actionData: new Map([[LoadoutSlotKey.weapon1, makeAbility({ trigger: 'other' })]]),
+      actionData: new Map([
+        [LoadoutSlotKey.weapon1, makeAbility({ trigger: 'other' })],
+      ]),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBeNull();
   });
 
   it('returns the ability and does not set queuedCostAttributeName when cost is 0', () => {
@@ -509,7 +553,9 @@ describe('getValidatedPlayerAction', () => {
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBe(ability);
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBe(ability);
     expect(actor.queuedCostAttributeName).toBe('');
   });
 
@@ -524,7 +570,9 @@ describe('getValidatedPlayerAction', () => {
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBeNull();
   });
 
   it('returns null when the cost attribute is insufficient', () => {
@@ -534,12 +582,16 @@ describe('getValidatedPlayerAction', () => {
     const registry = makeRegistry();
     const ability = makeAbility({ cost: 5, costAttribute: 'mana' });
     const actor = makeActorState({
-      attributes: makeAttributes({ mana: { currentValue: 3, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        mana: { currentValue: 3, maximumValue: 10 },
+      }),
       actionData: new Map([[LoadoutSlotKey.weapon1, ability]]),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBeNull();
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBeNull();
     expect(actor.queuedCostAttributeName).toBe('');
   });
 
@@ -550,12 +602,16 @@ describe('getValidatedPlayerAction', () => {
     const registry = makeRegistry();
     const ability = makeAbility({ cost: 5, costAttribute: 'mana' });
     const actor = makeActorState({
-      attributes: makeAttributes({ mana: { currentValue: 10, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        mana: { currentValue: 10, maximumValue: 10 },
+      }),
       actionData: new Map([[LoadoutSlotKey.weapon1, ability]]),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
-    expect(getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any)).toBe(ability);
+    expect(
+      getValidatedPlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).toBe(ability);
     expect(actor.queuedCostAttributeName).toBe('mana');
   });
 
@@ -566,7 +622,9 @@ describe('getValidatedPlayerAction', () => {
     const registry = makeRegistry();
     const ability = makeAbility({ cost: 5, costAttribute: 'mana' });
     const actor = makeActorState({
-      attributes: makeAttributes({ mana: { currentValue: 10, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        mana: { currentValue: 10, maximumValue: 10 },
+      }),
       actionData: new Map([[LoadoutSlotKey.weapon1, ability]]),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
@@ -592,7 +650,9 @@ describe('getCostAttributeName', () => {
     ['', LoadoutSlotKey.weapon1, ''],
     [undefined, LoadoutSlotKey.weapon1, ''],
   ])('costAttribute=%s slot=%s → %s', (attr, slot, expected) => {
-    expect(getCostAttributeName({ costAttribute: attr } as any, slot as any)).toBe(expected);
+    expect(
+      getCostAttributeName({ costAttribute: attr } as any, slot as any),
+    ).toBe(expected);
   });
 });
 
@@ -605,7 +665,9 @@ describe('queuePlayerAction', () => {
       makeGameplayState({ combatState: 'Active' }) as any,
     );
 
-    expect(() => queuePlayerAction(1, LoadoutSlotKey.weapon1 as any)).not.toThrow();
+    expect(() =>
+      queuePlayerAction(1, LoadoutSlotKey.weapon1 as any),
+    ).not.toThrow();
   });
 
   it('does not queue when validation fails', () => {
@@ -680,7 +742,9 @@ describe('queueNPCAction', () => {
   it('does not queue when the cost is insufficient', () => {
     const registry = makeRegistry();
     const actor = makeActorState({
-      attributes: makeAttributes({ mana: { currentValue: 2, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        mana: { currentValue: 2, maximumValue: 10 },
+      }),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
@@ -697,7 +761,9 @@ describe('queueNPCAction', () => {
   it('queues the ability and sets the cost attribute when affordable', () => {
     const registry = makeRegistry();
     const actor = makeActorState({
-      attributes: makeAttributes({ mana: { currentValue: 10, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        mana: { currentValue: 10, maximumValue: 10 },
+      }),
     });
     registry.getComponentByEntityId.mockReturnValue(actor);
 
@@ -760,7 +826,11 @@ describe('createNewAbilityContext', () => {
       effectData: [],
     } as any);
 
-    expect(ctx.actionContext).toEqual({ cost: 0, costAttribute: '', recovery: 0 });
+    expect(ctx.actionContext).toEqual({
+      cost: 0,
+      costAttribute: '',
+      recovery: 0,
+    });
   });
 
   it('keeps recovery=0 as 0 (does NOT apply MINIMUM_RECOVERY here)', () => {
@@ -798,7 +868,7 @@ describe('applyActionEffects', () => {
 
     applyActionEffects(makeAbility() as any, 99, 2);
 
-    expect(performAttackRoll).not.toHaveBeenCalled();
+    expect(triggerFeatEffects).not.toHaveBeenCalled();
     expect(applyAbilityEffects).not.toHaveBeenCalled();
   });
 
@@ -809,7 +879,7 @@ describe('applyActionEffects', () => {
 
     applyActionEffects(makeAbility() as any, 1, 99);
 
-    expect(performAttackRoll).not.toHaveBeenCalled();
+    expect(triggerFeatEffects).not.toHaveBeenCalled();
     expect(applyAbilityEffects).not.toHaveBeenCalled();
     expect(renderHitVFX).not.toHaveBeenCalled();
   });
@@ -819,7 +889,7 @@ describe('applyActionEffects', () => {
 
     applyActionEffects(makeAbility() as any, 1, 2);
 
-    expect(performAttackRoll).not.toHaveBeenCalled();
+    expect(triggerFeatEffects).not.toHaveBeenCalled();
     expect(applyAbilityEffects).not.toHaveBeenCalled();
   });
 
@@ -829,7 +899,12 @@ describe('applyActionEffects', () => {
 
     applyActionEffects(ability as any, 1, 2);
 
-    expect(performAttackRoll).not.toHaveBeenCalled();
+    expect(triggerFeatEffects).toHaveBeenCalledOnce();
+    expect(checkCriticalHit).not.toHaveBeenCalled();
+    expect(calculateEffectModifier).toHaveBeenCalledWith(
+      ability,
+      expect.anything(),
+    );
     expect(calculateAbilityEffects).toHaveBeenCalledOnce();
     expect(applyAbilityEffects).toHaveBeenCalledOnce();
     expect(renderAbilityEffects).toHaveBeenCalledOnce();
@@ -840,24 +915,24 @@ describe('applyActionEffects', () => {
   it.each([
     [[AbilityDescriptor.attack, AbilityDescriptor.ranged]],
     [[AbilityDescriptor.attack, AbilityDescriptor.melee]],
-  ])('performs an attack roll for descriptors %j', (descriptors) => {
+  ])('checks for a critical hit for descriptors %j', (descriptors) => {
     setupActors();
 
     applyActionEffects(makeAbility({ descriptors }) as any, 1, 2);
 
-    expect(performAttackRoll).toHaveBeenCalledOnce();
+    expect(checkCriticalHit).toHaveBeenCalledOnce();
   });
 
   it.each([
     [[AbilityDescriptor.attack]],
     [[AbilityDescriptor.ranged]],
     [[AbilityDescriptor.melee]],
-  ])('does not perform an attack roll for descriptors %j', (descriptors) => {
+  ])('does not check for a critical hit for descriptors %j', (descriptors) => {
     setupActors();
 
     applyActionEffects(makeAbility({ descriptors }) as any, 1, 2);
 
-    expect(performAttackRoll).not.toHaveBeenCalled();
+    expect(checkCriticalHit).not.toHaveBeenCalled();
   });
 
   it('builds the ability context and stores a target context by entity id', () => {
@@ -876,6 +951,77 @@ describe('applyActionEffects', () => {
     applyActionEffects(makeAbility() as any, 1, 2);
 
     expect(applyAbilityEffects).toHaveBeenCalledOnce();
+  });
+
+  it('triggers feat effects with the onActorAttackHit trigger and the four effect props', () => {
+    setupActors();
+
+    applyActionEffects(makeAbility() as any, 1, 2);
+
+    const [props, trigger] = vi.mocked(triggerFeatEffects).mock.calls[0];
+    expect(trigger).toBe(AbilityTrigger.onActorAttackHit);
+    expect(props).toMatchObject({
+      target: expect.anything(),
+      source: expect.anything(),
+      abilityTargetIndex: 2,
+    });
+    // abilityTargetContexts is a sparse array indexed by entity id.
+    expect((props as any).abilityContext.abilityTargetContexts[2]).toEqual({});
+  });
+
+  it('triggers feat effects for non-attack abilities too (quirk: no descriptor gate)', () => {
+    setupActors();
+
+    applyActionEffects(makeAbility({ descriptors: [] }) as any, 1, 2);
+
+    // Nothing gates triggerFeatEffects on descriptor type — heal/utility
+    // abilities fire "on attack hit" feats. Flag with repo owner.
+    expect(triggerFeatEffects).toHaveBeenCalledWith(
+      expect.anything(),
+      AbilityTrigger.onActorAttackHit,
+    );
+  });
+
+  it('invokes the pipeline in the expected order', () => {
+    setupActors();
+    const order: string[] = [];
+    vi.mocked(triggerFeatEffects).mockImplementation(() =>
+      order.push('feat'),
+    );
+    vi.mocked(checkCriticalHit).mockImplementation(() => order.push('crit'));
+    vi.mocked(calculateEffectModifier).mockImplementation(() =>
+      order.push('mod'),
+    );
+    vi.mocked(calculateAbilityEffects).mockImplementation(() =>
+      order.push('calc'),
+    );
+    vi.mocked(applyAbilityEffects).mockImplementation(() =>
+      order.push('apply'),
+    );
+    vi.mocked(renderAbilityEffects).mockImplementation(() =>
+      order.push('render'),
+    );
+    vi.mocked(renderHitVFX).mockImplementation(() => order.push('vfx'));
+    vi.mocked(startRenderQueue).mockImplementation(() => order.push('queue'));
+
+    applyActionEffects(
+      makeAbility({
+        descriptors: [AbilityDescriptor.attack, AbilityDescriptor.melee],
+      }) as any,
+      1,
+      2,
+    );
+
+    expect(order).toEqual([
+      'feat',
+      'crit',
+      'mod',
+      'calc',
+      'apply',
+      'render',
+      'vfx',
+      'queue',
+    ]);
   });
 });
 
@@ -921,7 +1067,10 @@ describe('startActionRecovery', () => {
     vi.mocked(calculateTotalAttributeValue).mockReturnValue(5);
     const actor = makeActorState();
 
-    startActionRecovery(actor as any, { descriptors: [], recovery: 100 } as any);
+    startActionRecovery(actor as any, {
+      descriptors: [],
+      recovery: 100,
+    } as any);
 
     expect(actor.attributes.recoveryTimer.maximumValue).toBe(95);
   });
@@ -930,7 +1079,10 @@ describe('startActionRecovery', () => {
     vi.mocked(calculateTotalAttributeValue).mockReturnValue(200);
     const actor = makeActorState();
 
-    startActionRecovery(actor as any, { descriptors: [], recovery: 100 } as any);
+    startActionRecovery(actor as any, {
+      descriptors: [],
+      recovery: 100,
+    } as any);
 
     expect(actor.attributes.recoveryTimer.maximumValue).toBe(10);
   });
@@ -940,7 +1092,10 @@ describe('startActionRecovery', () => {
     const actor = makeActorState();
     actor.attributes.recoveryTimer.currentValue = 50;
 
-    startActionRecovery(actor as any, { descriptors: [], recovery: 100 } as any);
+    startActionRecovery(actor as any, {
+      descriptors: [],
+      recovery: 100,
+    } as any);
 
     expect(actor.attributes.recoveryTimer.currentValue).toBe(0);
   });
@@ -953,7 +1108,10 @@ describe('defeatActor', () => {
     const registry = makeRegistry();
     const actor = makeActorState({ entityId: 1 });
     vi.mocked(getGameplayState).mockReturnValue(
-      makeGameplayState({ combatState: 'Active', playerEntityIds: [1] }) as any,
+      makeGameplayState({
+        combatState: 'Active',
+        playerEntityIds: [1],
+      }) as any,
     );
     registry.getComponentByEntityId.mockReturnValue(actor);
 
@@ -1070,7 +1228,10 @@ describe('getRandomTarget', () => {
 
   it('returns undefined for ally-target (bug: target list is always [])', () => {
     vi.mocked(getGameplayState).mockReturnValue(
-      makeGameplayState({ playerEntityIds: [1, 2, 3], enemyEntityIds: [10] }) as any,
+      makeGameplayState({
+        playerEntityIds: [1, 2, 3],
+        enemyEntityIds: [10],
+      }) as any,
     );
     vi.mocked(RandomRange).mockReturnValue(0);
 
@@ -1087,7 +1248,9 @@ describe('getLowestLifeTarget', () => {
     const registry = makeRegistry();
     const arr: any[] = [];
     arr[42] = makeActorState({
-      attributes: makeAttributes({ life: { currentValue: 5, maximumValue: 10 } }),
+      attributes: makeAttributes({
+        life: { currentValue: 5, maximumValue: 10 },
+      }),
     });
     registry.getComponentArrayByComponentId.mockReturnValue(arr);
 
@@ -1114,26 +1277,143 @@ describe('getLowestLifeTarget', () => {
 describe('getTargetEntityIdsByActionTargetType', () => {
   beforeEach(() => {
     vi.mocked(getGameplayState).mockReturnValue(
-      makeGameplayState({ playerEntityIds: [1, 2, 3], enemyEntityIds: [10, 20] }) as any,
+      makeGameplayState({
+        playerEntityIds: [1, 2, 3],
+        enemyEntityIds: [10, 20],
+      }) as any,
     );
   });
 
   it('returns [sourceEntityId] for self-target', () => {
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.self as any, 1)).toEqual([1]);
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.self as any, 99)).toEqual([99]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.self as any, 1),
+    ).toEqual([1]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.self as any, 99),
+    ).toEqual([99]);
   });
 
   it('returns [] for ally-target regardless of source (bug: dead else branch)', () => {
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.ally as any, 1)).toEqual([]);
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.ally as any, 10)).toEqual([]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.ally as any, 1),
+    ).toEqual([]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.ally as any, 10),
+    ).toEqual([]);
   });
 
   it('returns [] for enemy-target regardless of source (bug: dead else branch)', () => {
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.enemy as any, 1)).toEqual([]);
-    expect(getTargetEntityIdsByActionTargetType(AbilityTarget.enemy as any, 10)).toEqual([]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.enemy as any, 1),
+    ).toEqual([]);
+    expect(
+      getTargetEntityIdsByActionTargetType(AbilityTarget.enemy as any, 10),
+    ).toEqual([]);
   });
 
   it('returns [] for an unknown target', () => {
-    expect(getTargetEntityIdsByActionTargetType('other' as any, 1)).toEqual([]);
+    expect(
+      getTargetEntityIdsByActionTargetType('other' as any, 1),
+    ).toEqual([]);
+  });
+});
+
+// ─── spawnEncounterAtNode ───────────────────────────────────────────────────
+
+describe('spawnEncounterAtNode', () => {
+  let factory: { createEntityFromFileAtPosition: ReturnType<typeof vi.fn> };
+  let actorArray: any[];
+
+  beforeEach(() => {
+    factory = { createEntityFromFileAtPosition: vi.fn() };
+    vi.mocked(getEnemyFactory).mockReturnValue(factory as any);
+    actorArray = [];
+    vi.mocked(getActorStateComponentArray).mockReturnValue(actorArray);
+    vi.mocked(getGameScene).mockReturnValue({
+      encounters: { goblin_ambush: ['goblin', 'goblin', 'goblin'] },
+    } as any);
+  });
+
+  it('is a no-op when the scene node is missing', async () => {
+    vi.mocked(getSceneNode).mockResolvedValue(null);
+
+    await spawnEncounterAtNode('goblin_ambush', 'node-1');
+
+    expect(factory.createEntityFromFileAtPosition).not.toHaveBeenCalled();
+  });
+
+  it('creates one enemy per encounter entry', async () => {
+    vi.mocked(getSceneNode).mockResolvedValue({
+      position: new Vector3(10, 0, 20),
+    } as any);
+    factory.createEntityFromFileAtPosition
+      .mockResolvedValueOnce(100)
+      .mockResolvedValueOnce(101)
+      .mockResolvedValueOnce(102);
+    actorArray[100] = { name: 'Goblin' };
+    actorArray[101] = { name: 'Goblin' };
+    actorArray[102] = { name: 'Goblin' };
+
+    await spawnEncounterAtNode('goblin_ambush', 'node-1');
+
+    expect(factory.createEntityFromFileAtPosition).toHaveBeenCalledTimes(3);
+  });
+
+  it('passes the encounter entry id to createEntityFromFileAtPosition', async () => {
+    vi.mocked(getSceneNode).mockResolvedValue({
+      position: new Vector3(0, 0, 0),
+    } as any);
+    factory.createEntityFromFileAtPosition.mockResolvedValue(100);
+    actorArray[100] = { name: 'Goblin' };
+
+    await spawnEncounterAtNode('goblin_ambush', 'node-1');
+
+    expect(factory.createEntityFromFileAtPosition).toHaveBeenCalledWith(
+      'goblin',
+      expect.anything(),
+    );
+  });
+
+  it('computes spawn positions from BASE_SPAWN_POSITION plus the offset formula', async () => {
+    vi.mocked(getSceneNode).mockResolvedValue({
+      position: new Vector3(10, 0, 20),
+    } as any);
+    factory.createEntityFromFileAtPosition
+      .mockResolvedValueOnce(100)
+      .mockResolvedValueOnce(101)
+      .mockResolvedValueOnce(102);
+    actorArray[100] = { name: 'Goblin' };
+    actorArray[101] = { name: 'Goblin' };
+    actorArray[102] = { name: 'Goblin' };
+
+    await spawnEncounterAtNode('goblin_ambush', 'node-1');
+
+    // Mock constants: COMBAT_ENEMY_SPAWN_Z_OFFSET=5, SPAWN_OFFSET=2, N=3.
+    // z offsets: 5 + 2*(-2) + 0*4 = 1; +4; +8 → spawn z 21, 25, 29.
+    const positions = factory.createEntityFromFileAtPosition.mock.calls.map(
+      (c: any[]) => c[1],
+    );
+    expect(positions[0]).toMatchObject({ x: 10, y: 0, z: 21 });
+    expect(positions[1]).toMatchObject({ x: 10, y: 0, z: 25 });
+    expect(positions[2]).toMatchObject({ x: 10, y: 0, z: 29 });
+  });
+
+  it('names each enemy with an alphabetic suffix A, B, C, ...', async () => {
+    vi.mocked(getSceneNode).mockResolvedValue({
+      position: new Vector3(0, 0, 0),
+    } as any);
+    factory.createEntityFromFileAtPosition
+      .mockResolvedValueOnce(100)
+      .mockResolvedValueOnce(101)
+      .mockResolvedValueOnce(102);
+    actorArray[100] = { name: 'Goblin' };
+    actorArray[101] = { name: 'Goblin' };
+    actorArray[102] = { name: 'Goblin' };
+
+    await spawnEncounterAtNode('goblin_ambush', 'node-1');
+
+    expect(actorArray[100].name).toBe('Goblin A');
+    expect(actorArray[101].name).toBe('Goblin B');
+    expect(actorArray[102].name).toBe('Goblin C');
   });
 });
