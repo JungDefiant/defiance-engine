@@ -1,0 +1,115 @@
+src/modules/CombatModule.test.ts (74 tests | 2 failed) 34ms
+   ✓ startCombat (2)
+     ✓ sets combat active, seeds recovery timers, triggers OnCombatStart, then pauses 4ms
+     ✓ does not set combatState until setCombatGameMode resolves 1ms
+   ❯ endCombat (3)
+     × runs all cleanup and sets explore mode 5ms
+     ✓ clears PAUSE_TACTICALPAUSE and hides the pause screen 1ms
+     ✓ does not throw when actionManager is null 1ms
+   ❯ combatActionManager (2)
+     × disposes and nulls the action manager 1ms
+     ✓ is a no-op when the action manager is already null 0ms
+   ✓ setTacticalPause (3)
+     ✓ adds PAUSE_TACTICALPAUSE to both pause sets and shows the screen 0ms
+     ✓ removes PAUSE_TACTICALPAUSE from both pause sets and hides the screen 0ms
+     ✓ is idempotent when pausing twice 0ms
+   ✓ getTargetBasedOnCondition (3)
+     ✓ routes random → getRandomTarget 0ms
+     ✓ routes lowestLife → getLowestLifeTarget 1ms
+     ✓ returns -1 for an unknown condition 0ms
+   ✓ getValidatedPlayerAction (10)
+     ✓ returns null when combatState is Inactive 1ms
+     ✓ returns null when combatState is Gameover 0ms
+     ✓ returns null when actorState is missing 0ms
+     ✓ returns null when no action is bound to the slot 0ms
+     ✓ returns null when the trigger is not onActionPerform 0ms
+     ✓ returns the ability and does not set queuedCostAttributeName when cost is 0 0ms
+     ✓ returns null when the cost attribute is missing on the actor 0ms
+     ✓ returns null when the cost attribute is insufficient 0ms
+     ✓ returns the ability and sets queuedCostAttributeName when cost is met 0ms
+     ✓ mutates queuedCostAttributeName even before the caller decides to queue (side effect in a "get" fn) 0ms
+   ✓ getCostAttributeName (8)
+     ✓ costAttribute=charges slot=weapon1 → chargesWeapon 0ms
+     ✓ costAttribute=charges slot=weapon2 → chargesWeapon 0ms
+     ✓ costAttribute=charges slot=equipment1 → chargesEquip1 0ms
+     ✓ costAttribute=charges slot=equipment2 → chargesEquip2 0ms
+     ✓ costAttribute=charges slot=otherSlot → charges 0ms
+     ✓ costAttribute=mana slot=weapon1 → mana 0ms
+     ✓ costAttribute= slot=weapon1 →  0ms
+     ✓ costAttribute=undefined slot=weapon1 →  1ms
+   ✓ queuePlayerAction (4)
+     ✓ is a no-op when actorState is missing 0ms
+     ✓ does not queue when validation fails 0ms
+     ✓ queues the validated ability 0ms
+     ✓ fetches the actor twice (redundant lookup) 0ms
+   ✓ queueNPCAction (5)
+     ✓ is a no-op when the source actor is missing 0ms
+     ✓ queues a zero-cost ability without setting a cost attribute 0ms
+     ✓ does not queue when the cost is insufficient 0ms
+     ✓ queues the ability and sets the cost attribute when affordable 0ms
+     ✓ does not check combatState (asymmetric with queuePlayerAction) 0ms
+   ✓ createNewAbilityContext (3)
+     ✓ maps the ability fields into a context 1ms
+     ✓ defaults cost/costAttribute/recovery to 0/""/0 0ms
+     ✓ keeps recovery=0 as 0 (does NOT apply MINIMUM_RECOVERY here) 0ms
+   ✓ applyActionEffects (11)
+     ✓ is a no-op when the source actor is missing 0ms
+     ✓ is a no-op when the target is missing 0ms
+     ✓ is a no-op when the target is defeated 0ms
+     ✓ calls the full effect pipeline for a non-attack ability 0ms
+     ✓ performs an attack roll for descriptors ["attack","ranged"] 0ms
+     ✓ performs an attack roll for descriptors ["attack","melee"] 0ms
+     ✓ does not perform an attack roll for descriptors ["attack"] 0ms
+     ✓ does not perform an attack roll for descriptors ["ranged"] 0ms
+     ✓ does not perform an attack roll for descriptors ["melee"] 0ms
+     ✓ builds the ability context and stores a target context by entity id 0ms
+     ✓ does not check source.isDefeated (defeated actors can still act) 0ms
+   ✓ startActionRecovery (6)
+     ✓ is a no-op when combatState is not Active 0ms
+     ✓ uses MINIMUM_RECOVERY when recovery is undefined 0ms
+     ✓ uses MINIMUM_RECOVERY when recovery is 0 (falsy || bug) 0ms
+     ✓ subtracts the haste total from recovery 0ms
+     ✓ clamps to MINIMUM_RECOVERY when haste exceeds recovery 0ms
+     ✓ zeroes the recovery timer current value 0ms
+   ✓ defeatActor (6)
+     ✓ marks the actor defeated and releases its target slots 0ms
+     ✓ sets combatState to Gameover when all players are defeated 0ms
+     ✓ stays Active when another player is still alive 0ms
+     ✓ removes the enemy, calls removeEntity, and marks Inactive when the last enemy dies 0ms
+     ✓ keeps combat Active when another enemy is still alive 0ms
+     ✓ does not call removeEntity for a defeated player (players remain in the world) 0ms
+   ✓ getRandomTarget (2)
+     ✓ returns the source for a self-target 0ms
+     ✓ returns undefined for ally-target (bug: target list is always []) 0ms
+   ✓ getLowestLifeTarget (2)
+     ✓ returns the source for a self-target (only one target) 0ms
+     ✓ returns -1 for ally-target (bug: target list is always []) 0ms
+   ✓ getTargetEntityIdsByActionTargetType (4)
+     ✓ returns [sourceEntityId] for self-target 0ms
+     ✓ returns [] for ally-target regardless of source (bug: dead else branch) 0ms
+     ✓ returns [] for enemy-target regardless of source (bug: dead else branch) 0ms
+     ✓ returns [] for an unknown target 0ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/CombatModule.test.ts > endCombat > runs all cleanup and sets explore mode
+TypeError: Cannot read properties of null (reading 'dispose')
+ ❯ src/modules/CombatModule.test.ts:307:39
+    305|
+    306|     expect(clearAllTargetSlots).toHaveBeenCalledOnce();
+    307|     expect(controlState.actionManager.dispose).toHaveBeenCalledOnce();
+       |                                       ^
+    308|     expect(controlState.actionManager).toBeNull();
+    309|     expect(clearCombatHudEntries).toHaveBeenCalledOnce();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/modules/CombatModule.test.ts > combatActionManager > disposes and nulls the action manager
+TypeError: Cannot read properties of null (reading 'dispose')
+ ❯ src/modules/CombatModule.test.ts:351:39
+    349|     combatActionManager();
+    350|
+    351|     expect(controlState.actionManager.dispose).toHaveBeenCalledOnce();
+       |                                       ^
+    352|     expect(controlState.actionManager).toBeNull();
+    353|   });
