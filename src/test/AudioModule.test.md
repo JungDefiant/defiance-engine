@@ -31,7 +31,7 @@ Deleting the `if (!audioState.sfxMap.has(sfxId))` guard would **not** fail any c
 
 Ordered by how much they matter. Each notes the test that pins the behavior — if the quirk is fixed, that test is the one to update or remove.
 
-### Q1 — `getCampaignState()` is called and discarded (dead call)
+### Q1 — `getCampaignState()` is called and discarded (dead call) [**RESOLVED BY SOURCE CHANGE**]
 **Function:** `playMusic` · **Severity:** low (wasted work / hidden side effects)
 `const campaignState = getCampaignState();` is never read. If that function is expensive or has side effects, it's a cost paid for nothing.
 **Pinned by:** *"calls getCampaignState even though the result is never used (dead call)"* — delete this test if the line is removed.
@@ -48,7 +48,7 @@ Both calls miss the cache, both await `CreateSoundAsync`, only the first result 
 **Fix:** assign inside the `.then()`.
 **Pinned by:** *"swallows unlockAsync rejection: no play, but currentMusic is still swapped"*
 
-### Q4 — Trailing slash in `baseUrl` produces a double slash
+### Q4 — Trailing slash in `baseUrl` produces a double slash [**RESOLVED BY SOURCE CHANGE**]
 **Function:** `playSFX` · **Severity:** low (cosmetic; may 404 on strict servers)
 `${baseUrl}/${sfxId}` with `baseUrl = "assets/sfx/"` → `"assets/sfx//laser"`.
 **Fix:** `baseUrl.replace(/\/$/, '')`.
@@ -64,6 +64,9 @@ A rejected `unlockAsync` throws *after* `sfxMap.set(...)`, so the sound is cache
 `playSFX` lets `unlockAsync` rejections propagate to the caller. `playMusic` swallows them with `.catch(() => {})` and logs nothing. Same underlying failure, two opposite contracts, zero observability on the music side.
 **Suggestion:** pick one; if swallowing is intentional for music, at least `console.warn` or route through a logger.
 **Pinned by:** the two rejection tests together.
+
+### RESOLVED BY SOURCE CHANGE NOTES
+Resolved (source changes since original authoring): Q1 (dead getCampaignState call) and Q4 (double-slash URL) no longer apply — playMusic no longer reads campaign state, and playSFX lost its baseUrl parameter in favor of a hardcoded ./audio/sfx/ prefix.
 
 ## Test hygiene notes
 
