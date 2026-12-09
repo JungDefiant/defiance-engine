@@ -2,7 +2,6 @@ import { Nullable, RandomRange, Vector3 } from "@babylonjs/core";
 import { container } from "tsyringe";
 import { EntityId, query, removeEntity } from "bitecs";
 import {
-    PAUSE_RENDERQUEUE,
     PAUSE_TACTICALPAUSE,
 } from "src/constants/GeneralConstants";
 import ActorStateComponent from "src/components/ActorStateComponent";
@@ -21,7 +20,6 @@ import {
     AbilityTarget,
     AbilityTrigger,
     LoadoutSlotKey,
-    EffectFunctionProps,
 } from "src/types/AbilityTypes";
 import { ActorTactic, TacticCondition } from "src/types/BehaviorTypes";
 import { AbilityContext } from "src/types/ContextTypes";
