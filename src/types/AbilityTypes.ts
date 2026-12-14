@@ -9,6 +9,15 @@ export type AbilityEffectType =
     | "attributeModifier"
     | "modifyContextVariable";
 
+export type StatusEffectType =
+    | "surge"
+    | "haste"
+    | "guard"
+    | "feeble"
+    | "slow"
+    | "daze"
+    | "stun";
+
 export type EffectVariable =
     | string
     | number
