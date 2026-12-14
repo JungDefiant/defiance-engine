@@ -1,5 +1,9 @@
 import { EntityId } from "bitecs";
-import { AbilityDescriptor, EffectData } from "./AbilityTypes";
+import {
+    AbilityDescriptor,
+    EffectData,
+    StatusEffectType,
+} from "./AbilityTypes";
 
 export interface AbilityContext {
     abilityName: string;
@@ -59,6 +63,6 @@ export interface HealingContext {
 }
 
 export interface StatusEffectContext {
-    statusId: string;
+    statusEffectType: StatusEffectType;
     duration: number;
 }

@@ -65,6 +65,24 @@ export interface EffectData {
     };
 }
 
+export interface StatusEffectEntry {
+    readonly statusEffectType: StatusEffectType;
+    readonly currentDuration?: number;
+    applyStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+    ): void;
+    tickStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+        deltaTime: number,
+    ): void;
+    removeStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+    ): void;
+}
+
 export enum LoadoutSlotKey {
     weapon1 = "weapon1",
     weapon2 = "weapon2",
