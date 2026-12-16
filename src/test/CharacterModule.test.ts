@@ -124,6 +124,13 @@ describe("the function `loadStartingPlayerParty`", () => {
 
         expect(userInterfaceState.partyInfoHud.setPartyInfoEntryStack).toHaveBeenCalledOnce();
     })
+
+    it("loads nothing when the starting party is empty", async () => {
+      campaignState.startingPartyIds = [];
+      await loadStartingPlayerParty();
+      expect(playerFactory.createEntityFromFile).not.toHaveBeenCalled();
+      expect(gameplayState.playerEntityIds).toEqual([]);
+    });
 });
 
 //resetPlayerActionState
