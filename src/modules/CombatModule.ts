@@ -1,10 +1,7 @@
 import { Nullable, RandomRange, Vector3 } from "@babylonjs/core";
 import { container } from "tsyringe";
 import { EntityId, query, removeEntity } from "bitecs";
-import {
-    PAUSE_RENDERQUEUE,
-    PAUSE_TACTICALPAUSE,
-} from "src/constants/GeneralConstants";
+import { PAUSE_TACTICALPAUSE } from "src/constants/GeneralConstants";
 import ActorStateComponent from "src/components/ActorStateComponent";
 import { ComponentRegistry } from "src/registries/ComponentRegistry";
 import {
@@ -21,7 +18,6 @@ import {
     AbilityTarget,
     AbilityTrigger,
     LoadoutSlotKey,
-    EffectFunctionProps,
 } from "src/types/AbilityTypes";
 import { ActorTactic, TacticCondition } from "src/types/BehaviorTypes";
 import { AbilityContext } from "src/types/ContextTypes";
@@ -63,13 +59,10 @@ import {
 } from "./ControlModule";
 import { checkEventByTrigger } from "./EventModule";
 
-export async function startCombat(): Promise<void> {
+export function startCombat(): void {
     const gameScene = getGameScene();
-    const gameplayState = getGameplayState();
     const actorStateComponentArray = getActorStateComponentArray();
-    await setCombatGameMode();
-
-    gameplayState.combatState = "Active";
+    setCombatGameMode();
 
     resetCombatModeActionManager();
 
@@ -150,7 +143,7 @@ export function getValidatedPlayerAction(
         getComponentRegistry().getComponentByEntityId<ActorStateComponent>(
             ActorStateComponent.name,
             eid,
-        ) as ActorStateComponent;
+        );
     if (!actorState) {
         return null;
     }
@@ -205,7 +198,7 @@ export function queuePlayerAction(
         getComponentRegistry().getComponentByEntityId<ActorStateComponent>(
             ActorStateComponent.name,
             eid,
-        ) as ActorStateComponent;
+        );
     if (!actorState) {
         return;
     }
@@ -442,29 +435,19 @@ export function getTargetEntityIdsByActionTargetType(
         case AbilityTarget.self:
             return [sourceEntityId];
         case AbilityTarget.ally:
-            if (abilityTarget === AbilityTarget.ally) {
-                return [];
-            } else {
-                if (gameplayState.playerEntityIds.includes(sourceEntityId)) {
-                    return gameplayState.playerEntityIds;
-                } else if (
-                    gameplayState.enemyEntityIds.includes(sourceEntityId)
-                ) {
-                    return gameplayState.enemyEntityIds;
-                }
+            if (gameplayState.playerEntityIds.includes(sourceEntityId)) {
+                return gameplayState.playerEntityIds;
+            } else if (gameplayState.enemyEntityIds.includes(sourceEntityId)) {
+                return gameplayState.enemyEntityIds;
             }
+            return [];
         case AbilityTarget.enemy:
-            if (abilityTarget === AbilityTarget.enemy) {
-                return [];
-            } else {
-                if (gameplayState.playerEntityIds.includes(sourceEntityId)) {
-                    return gameplayState.enemyEntityIds;
-                } else if (
-                    gameplayState.enemyEntityIds.includes(sourceEntityId)
-                ) {
-                    return gameplayState.playerEntityIds;
-                }
+            if (gameplayState.playerEntityIds.includes(sourceEntityId)) {
+                return gameplayState.enemyEntityIds;
+            } else if (gameplayState.enemyEntityIds.includes(sourceEntityId)) {
+                return gameplayState.playerEntityIds;
             }
+            return [];
         default:
             return [];
     }
@@ -477,7 +460,7 @@ export async function spawnEncounterAtNode(
     const gameScene = getGameScene();
     const actorStateComponentArray = getActorStateComponentArray();
     const encounter = gameScene.encounters[encounterId];
-    const sceneNode = await getSceneNode(nodeId);
+    const sceneNode = getSceneNode(nodeId);
 
     if (!sceneNode) {
         return;

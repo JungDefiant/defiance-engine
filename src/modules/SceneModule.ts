@@ -100,8 +100,8 @@ export async function initGameScene(sceneId: string) {
     registerFactories(newFactoryRegistry);
     registerSystems(newSystemRegistry, newGameScene);
     await registerStates(newGameStateRegistry);
-    registerComponentArrays(newComponentRegistry);
-    registerProcessors(newProcessorRegistry);
+    await registerComponentArrays(newComponentRegistry);
+    await registerProcessors(newProcessorRegistry);
     await startFactories(newFactoryRegistry);
 
     const navigationPlugin = getNavigationPlugin();
@@ -113,11 +113,11 @@ export async function initGameScene(sceneId: string) {
     await loadStartingPlayerParty();
     await loadModalMap(newGameScene.modalIds);
 
-    await initSemantics();
+    initSemantics();
     await loadDialogueMap(newGameScene.dialogueFileId);
 
     createSceneCamera(newGameScene);
-    await createSceneInteractiveElements(newGameScene);
+    createSceneInteractiveElements(newGameScene);
     await playMusic(newGameScene.startMusicId);
 
     // The environment must exist before the navmesh is generated, since its
@@ -132,22 +132,20 @@ export async function initGameScene(sceneId: string) {
     checkEventByTrigger("OnSceneEnter");
 }
 
-async function createSceneInteractiveElements(gameScene: GameScene) {
+function createSceneInteractiveElements(gameScene: GameScene) {
     filterSceneEvents(gameScene.events);
 
     for (const interactable of gameScene.interactables) {
-        await createSceneInteractable(interactable);
+        createSceneInteractable(interactable);
     }
 
     for (const door of gameScene.doors) {
-        await createSceneDoor(door);
+        createSceneDoor(door);
     }
 }
 
-export async function createSceneInteractable(interactable: Interactable) {
-    const interactableNode = await getSceneNode(
-        interactable.interactableNodeId,
-    );
+export function createSceneInteractable(interactable: Interactable) {
+    const interactableNode = getSceneNode(interactable.interactableNodeId);
 
     if (!interactableNode) {
         return;
@@ -178,7 +176,7 @@ export async function createSceneInteractable(interactable: Interactable) {
 function startDialogueFromInteractableFunction(
     interactable: Interactable,
 ): (eventData: Vector2WithInfo, eventState: EventState) => void {
-    return async () => {
+    return () => {
         startDialogue(interactable.dialogueNodeId);
     };
 }
@@ -205,8 +203,8 @@ function disableHighlightInfoUIFunction(): (
     };
 }
 
-export async function createSceneDoor(doorData: DoorData) {
-    const sceneNode = await getSceneNode(doorData.id);
+export function createSceneDoor(doorData: DoorData) {
+    const sceneNode = getSceneNode(doorData.id);
 
     if (!sceneNode) {
         return;
@@ -284,7 +282,7 @@ function createUserInterfaceScene(engine: Engine) {
     return newUserInterfaceScene;
 }
 
-export async function disposeScenes() {
+export function disposeScenes() {
     getGameScene().dispose();
     getUserInterfaceScene().dispose();
 }
@@ -294,13 +292,13 @@ export function getGameCanvas(): HTMLCanvasElement {
     return engine.getRenderingCanvas() as HTMLCanvasElement;
 }
 
-export async function getAllSceneNodes() {
+export function getAllSceneNodes() {
     const scene = getGameScene();
     return scene.sceneNodes;
 }
 
-export async function getSceneNode(sceneNodeId: string) {
-    const gameSceneNodes = (await getAllSceneNodes()) || [];
+export function getSceneNode(sceneNodeId: string) {
+    const gameSceneNodes = getAllSceneNodes() || [];
     const sceneNode = gameSceneNodes.find((x) => x.id === sceneNodeId);
     return sceneNode;
 }
@@ -312,6 +310,8 @@ export function setExploreGameMode() {
 }
 
 export function setCombatGameMode() {
+    const gameplayState = getGameplayState();
+    gameplayState.combatState = "Active";
     setUserInterfaceGameMode("Combat");
     resetCombatModeControls();
     resetCombatModeActionManager();
@@ -478,8 +478,7 @@ function registerScenePointerBindings(
             if (enemyPick && enemyPick.hit && enemyPick.pickedMesh) {
                 const pickedEntityId = (
                     enemyPick.pickedMesh.metadata as
-                        | Record<string, number>
-                        | undefined
+                        Record<string, number> | undefined
                 )?.entityId;
                 if (pickedEntityId !== undefined && pickedEntityId >= 0) {
                     selectedActorState.currentTargetEntityId = pickedEntityId;
