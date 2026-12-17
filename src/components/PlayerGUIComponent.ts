@@ -50,6 +50,9 @@ export default class PlayerGUIComponent implements Component {
         this.rootContainer.horizontalAlignment =
             Control.HORIZONTAL_ALIGNMENT_CENTER;
         this.rootContainer.clipContent = false;
+        this.rootContainer.onPointerClickObservable.add(() => {
+            setSelectedCharacter(entityId);
+        });
 
         this.highlightUI = new Rectangle("ui_playerHighlightUI_" + entityId);
         this.highlightUI.widthInPixels = this.GUI_WIDTH + 8;
@@ -71,9 +74,6 @@ export default class PlayerGUIComponent implements Component {
         this.backgroundUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
         this.backgroundUI.horizontalAlignment =
             Control.HORIZONTAL_ALIGNMENT_CENTER;
-        this.backgroundUI.onPointerClickObservable.add(() => {
-            setSelectedCharacter(entityId);
-        });
         this.rootContainer.addControl(this.backgroundUI);
 
         this.portraitUI = this.createPortraitUI(entityId, spriteSrc);
@@ -85,9 +85,6 @@ export default class PlayerGUIComponent implements Component {
         rootStackPanel.spacing = 0;
         rootStackPanel.isVertical = true;
         rootStackPanel.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
-        rootStackPanel.onPointerClickObservable.add(() => {
-            setSelectedCharacter(entityId);
-        });
         this.rootContainer.addControl(rootStackPanel);
 
         const { queueActionUI, queueActionBgUI } =
@@ -221,10 +218,6 @@ export default class PlayerGUIComponent implements Component {
         portraitUI.heightInPixels = 80;
         portraitUI.highlightColor = "";
         portraitUI.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
-        portraitUI.detectPointerOnOpaqueOnly = true;
-        portraitUI.onPointerClickObservable.add(() => {
-            setSelectedCharacter(entityId);
-        });
         return portraitUI;
     }
 

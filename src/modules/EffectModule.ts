@@ -11,26 +11,16 @@ import {
     getAbilityEffectApplicationProcessor,
 } from "./ProcessorModule";
 import {
-    CriticalHitContext,
     DamageContext,
-    EffectModifierContext,
     HealingContext,
     StatusEffectContext,
 } from "src/types/ContextTypes";
 import {
     ActorAttribute,
-    ActorAttributeModifier,
 } from "src/types/AttributeTypes";
-import {
-    BASE_CRITCHANCE,
-    BASE_GRAZECHANCE,
-    BASE_HITCHANCE,
-    MAX_ATTACKRESULTCHANCE,
-    MIN_ATTACKRESULTCHANCE,
-} from "src/constants/CombatConstants";
 import { clamp, randomRangeInt } from "./Utils";
-import { defeatActor, getCostAttributeName } from "./CombatModule";
-import { RandomRange } from "babylonjs";
+import { defeatActor } from "./CombatModule";
+import { RandomRange } from "@babylonjs/core";
 import { OFFENSE_PER_ATTR_POINT } from "src/constants/EffectConstants";
 
 export function calculateTotalAttributeValue(

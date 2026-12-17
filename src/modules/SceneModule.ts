@@ -306,12 +306,16 @@ export async function getSceneNode(sceneNodeId: string) {
 }
 
 export function setExploreGameMode() {
+    const gameplayState = getGameplayState();
+    gameplayState.combatState = "Inactive";
     setUserInterfaceGameMode("Explore");
     resetExploreModeControls();
     resetExploreModeActionManager();
 }
 
 export function setCombatGameMode() {
+    const gameplayState = getGameplayState();
+    gameplayState.combatState = "Active";
     setUserInterfaceGameMode("Combat");
     resetCombatModeControls();
     resetCombatModeActionManager();

@@ -1,0 +1,288 @@
+❯ src/modules/InitModule.test.ts (31 tests | 17 failed) 39ms
+   ❯ gotoMainMenu (4)
+     × sets audio state and starts a render loop that calls render() 9ms
+     ✓ awaits initAudioState before starting the render loop 1ms
+     ✓ leaves the menu without audio and no render loop if initAudioState rejects 2ms
+     ✓ does not stop an existing render loop (bug: multiple calls stack loops) 1ms
+   ❯ closeMainMenu (1)
+     × disposes the main menu scene 1ms
+   ❯ createNewEngine (6)
+     × constructs an Engine with the gameCanvas element 4ms
+     ✓ registers a resize listener on window 2ms
+     ✓ registers a fullscreenchange listener on document 0ms
+     × calls engine.resize when window resizes 1ms
+     × calls engine.resize when fullscreen changes 1ms
+     ✓ does not register the engine with the container (caller responsibility) 1ms
+   ❯ startGame (5)
+     × shows the loading screen before fetching the campaign 1ms
+     × fetches the default campaign JSON and registers the CampaignState 1ms
+     × builds a manifest and preloads assets with a progress callback 1ms
+     × stops the render loop, disposes the menu, inits the starting scene, then starts the loop 1ms
+     × initializes the starting scene with the campaign startSceneId 1ms
+   ❯ render loop delta time (via startGame) (7)
+     × passes normal delta time to systems 1ms
+     × caps large delta time at MAX_DELTA_TIME_SECONDS 1ms
+     × converts NaN delta time to 0 0ms
+     × passes negative delta time through unchanged (bug: no lower clamp) 1ms
+     × renders scene and UI on every tick 0ms
+     × updates every registered system 1ms
+     × throws if a system is not registered (no null guard) 0ms
+   ✓ registerFactories (1)
+     ✓ instantiates and registers each factory token 1ms
+   ✓ registerSystems (1)
+     ✓ instantiates each system with the scene and registers it 1ms
+   ✓ registerStates (2)
+     ✓ registers AudioState first, then each state token 2ms
+     ✓ calls initGameplayState after registering states 1ms
+   ✓ registerComponentArrays (1)
+     ✓ registers each component token by name 1ms
+   ✓ registerProcessorArrays (1)
+     ✓ instantiates and registers each processor token 1ms
+   ✓ startFactories (2)
+     ✓ calls start on each factory with the campaign id 1ms
+     ✓ re-reads getCampaignState on every iteration (quirk) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/InitModule.test.ts > gotoMainMenu > sets audio state and starts a render loop that calls render()
+TypeError: mainMenuScene.render is not a function
+ ❯ src/modules/InitModule.ts:46:23
+     44|     mainMenuScene.audioState = await initAudioState();
+     45|     engine.runRenderLoop(() => {
+     46|         mainMenuScene.render();
+       |                       ^
+     47|     });
+     48| }
+ ❯ src/modules/InitModule.test.ts:186:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > closeMainMenu > disposes the main menu scene
+TypeError: mainMenuScene.dispose is not a function
+ ❯ Module.closeMainMenu src/modules/InitModule.ts:52:19
+     50| export function closeMainMenu() {
+     51|     const mainMenuScene = container.resolve(MainMenuScene);
+     52|     mainMenuScene.dispose();
+       |                   ^
+     53| }
+     54|
+ ❯ src/modules/InitModule.test.ts:224:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > createNewEngine > constructs an Engine with the gameCanvas element
+AssertionError: expected undefined to be { id: 'gameCanvas' } // Object.is equality
+
+- Expected:
+{
+  "id": "gameCanvas",
+}
+
++ Received:
+undefined
+
+ ❯ src/modules/InitModule.test.ts:250:36
+    248|     const engine = createNewEngine();
+    249|     expect(Engine).toHaveBeenCalledWith(mockCanvas);
+    250|     expect((engine as any).canvas).toBe(mockCanvas);
+       |                                    ^
+    251|   });
+    252|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > createNewEngine > calls engine.resize when window resizes
+TypeError: newEngine.resize is not a function
+ ❯ src/modules/InitModule.ts:61:19
+     59|     const newEngine = new Engine(canvas);
+     60|     window.addEventListener("resize", () => {
+     61|         newEngine.resize();
+       |                   ^
+     62|     });
+     63|     document.addEventListener("fullscreenchange", () => {
+ ❯ src/modules/InitModule.test.ts:276:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > createNewEngine > calls engine.resize when fullscreen changes
+TypeError: newEngine.resize is not a function
+ ❯ src/modules/InitModule.ts:64:19
+     62|     });
+     63|     document.addEventListener("fullscreenchange", () => {
+     64|         newEngine.resize();
+       |                   ^
+     65|     });
+     66|     return newEngine;
+ ❯ src/modules/InitModule.test.ts:285:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > startGame > shows the loading screen before fetching the campaign
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ src/modules/InitModule.test.ts:300:32
+    298|   it('shows the loading screen before fetching the campaign', async () => {
+    299|     const events: string[] = [];
+    300|     mockMainMenu.loadingScreen.show.mockImplementation(() => events.push('show'));
+       |                                ^
+    301|     fetchMock.mockImplementation(async () => {
+    302|       events.push('fetch');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > startGame > fetches the default campaign JSON and registers the CampaignState
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ src/modules/InitModule.test.ts:313:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > startGame > builds a manifest and preloads assets with a progress callback
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ src/modules/InitModule.test.ts:329:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > startGame > stops the render loop, disposes the menu, inits the starting scene, then starts the loop
+TypeError: Cannot read properties of undefined (reading 'mockImplementation')
+ ❯ src/modules/InitModule.test.ts:343:26
+    341|     const events: string[] = [];
+    342|     mockEngine.stopRenderLoop.mockImplementation(() => events.push('stopLoop'));
+    343|     mockMainMenu.dispose.mockImplementation(() => events.push('dispose'));
+       |                          ^
+    344|     vi.mocked(initGameScene).mockImplementation(async () => {
+    345|       events.push('initScene');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > startGame > initializes the starting scene with the campaign startSceneId
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ src/modules/InitModule.test.ts:355:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > passes normal delta time to systems
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:369:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > caps large delta time at MAX_DELTA_TIME_SECONDS
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:378:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > converts NaN delta time to 0
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:387:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > passes negative delta time through unchanged (bug: no lower clamp)
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:396:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > renders scene and UI on every tick
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:405:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > updates every registered system
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:414:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  src/modules/InitModule.test.ts > render loop delta time (via startGame) > throws if a system is not registered (no null guard)
+TypeError: Cannot read properties of undefined (reading 'show')
+ ❯ Module.startGame src/modules/InitModule.ts:71:33
+     69| export async function startGame() {
+     70|     const mainMenuScene = container.resolve(MainMenuScene);
+     71|     mainMenuScene.loadingScreen.show();
+       |                                 ^
+     72|
+     73|     await createCampaignState();
+ ❯ startAndCapture src/modules/InitModule.test.ts:364:11
+ ❯ src/modules/InitModule.test.ts:426:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  17 failed | 14 passed (31)
+   Start at  13:13:01
+   Duration  96ms
+
+ FAIL  Tests failed. Watching for file changes...
+       press h to show help, press q to quit

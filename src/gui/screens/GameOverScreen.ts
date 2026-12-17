@@ -38,7 +38,6 @@ export class GameOverScreen {
 			isCentered: true,
 			text: "Main Menu",
 			sfxId: "sfx_confirm.wav",
-			sfxBaseUrl: "audio/sfx",
 		});
 		mainMenuButton.color = Themes.primary1;
 		mainMenuButton.background = Themes.primary3;
