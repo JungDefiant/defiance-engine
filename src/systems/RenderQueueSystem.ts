@@ -85,9 +85,11 @@ export default class RenderQueueSystem implements GameSystem {
                     renderQueueState.renderQueueEntry.initRenderQueueState(
                         renderQueueState,
                     ),
-                ).then(() => {
-                    renderQueueState.init = true;
-                });
+                )
+                    .then(() => {
+                        renderQueueState.init = true;
+                    })
+                    .catch((error) => console.error(error));
             }
 
             renderQueueState.timeAccumulated += deltaTime;
@@ -120,7 +122,7 @@ export default class RenderQueueSystem implements GameSystem {
                     renderQueueState.renderQueueEntry.initRenderQueueState(
                         renderQueueState,
                     ),
-                );
+                ).catch((error) => console.error(error));
                 renderQueueState.init = true;
             }
         }

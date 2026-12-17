@@ -9,6 +9,15 @@ export type AbilityEffectType =
     | "attributeModifier"
     | "modifyContextVariable";
 
+export type StatusEffectType =
+    | "surge"
+    | "haste"
+    | "guard"
+    | "feeble"
+    | "slow"
+    | "daze"
+    | "stun";
+
 export type EffectVariable =
     | string
     | number
@@ -54,6 +63,24 @@ export interface EffectData {
     variables: {
         [index: string]: EffectVariable;
     };
+}
+
+export interface StatusEffectEntry {
+    readonly statusEffectType: StatusEffectType;
+    readonly currentDuration?: number;
+    applyStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+    ): void;
+    tickStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+        deltaTime: number,
+    ): void;
+    removeStatusEffect(
+        source: ActorStateComponent,
+        target: ActorStateComponent,
+    ): void;
 }
 
 export enum LoadoutSlotKey {

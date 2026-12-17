@@ -5,31 +5,20 @@ import {
     AbilityTrigger,
     EffectFunctionProps,
     EffectVariable,
+    StatusEffectType,
 } from "src/types/AbilityTypes";
 import {
     getAbilityEffectCalculationProcessor,
     getAbilityEffectApplicationProcessor,
 } from "./ProcessorModule";
 import {
-    CriticalHitContext,
     DamageContext,
-    EffectModifierContext,
     HealingContext,
     StatusEffectContext,
 } from "src/types/ContextTypes";
-import {
-    ActorAttribute,
-    ActorAttributeModifier,
-} from "src/types/AttributeTypes";
-import {
-    BASE_CRITCHANCE,
-    BASE_GRAZECHANCE,
-    BASE_HITCHANCE,
-    MAX_ATTACKRESULTCHANCE,
-    MIN_ATTACKRESULTCHANCE,
-} from "src/constants/CombatConstants";
+import { ActorAttribute } from "src/types/AttributeTypes";
 import { clamp, randomRangeInt } from "./Utils";
-import { defeatActor, getCostAttributeName } from "./CombatModule";
+import { defeatActor } from "./CombatModule";
 import { RandomRange } from "babylonjs";
 import { OFFENSE_PER_ATTR_POINT } from "src/constants/EffectConstants";
 
@@ -346,11 +335,12 @@ export function calculateStatusEffect(
     }
 
     const newStatusEffectContext = {
-        statusId: effectVariables.statusId,
+        statusEffectType: effectVariables.statusId as StatusEffectType,
         duration: effectVariables.duration,
     } as StatusEffectContext;
+
     statusEffectContexts.set(
-        newStatusEffectContext.statusId,
+        newStatusEffectContext.statusEffectType,
         newStatusEffectContext,
     );
 }
