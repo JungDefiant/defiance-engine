@@ -1,9 +1,9 @@
 //AI generated tests using DeepSeek LLM
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ─── Module mocks ───────────────────────────────────────────────────────────
 
-vi.mock('@babylonjs/core', () => ({
+vi.mock("@babylonjs/core", () => ({
   Engine: vi.fn().mockImplementation(function (this: any, canvas: any) {
     this.canvas = canvas;
     this.runRenderLoop = vi.fn();
@@ -12,23 +12,23 @@ vi.mock('@babylonjs/core', () => ({
   }),
 }));
 
-vi.mock('tsyringe', () => ({
+vi.mock("tsyringe", () => ({
   container: { resolve: vi.fn(), register: vi.fn() },
 }));
 
-vi.mock('src/states/AudioState', () => {
+vi.mock("src/states/AudioState", () => {
   class AudioState {}
   return { default: AudioState };
 });
 
-vi.mock('src/states/CampaignState', () => {
+vi.mock("src/states/CampaignState", () => {
   class CampaignState {
     constructor(public json: any) {}
   }
   return { default: CampaignState };
 });
 
-vi.mock('src/scenes/MainMenuScene', () => ({
+vi.mock("src/scenes/MainMenuScene", () => ({
   default: vi.fn().mockImplementation(function (this: any) {
     this.audioState = undefined;
     this.render = vi.fn();
@@ -37,33 +37,33 @@ vi.mock('src/scenes/MainMenuScene', () => ({
   }),
 }));
 
-vi.mock('src/modules/SceneModule', () => ({
+vi.mock("src/modules/SceneModule", () => ({
   initAudioState: vi.fn(),
   initGameplayState: vi.fn(),
   initGameScene: vi.fn(),
 }));
 
-vi.mock('src/modules/GameStateModule', () => ({
+vi.mock("src/modules/GameStateModule", () => ({
   getCampaignState: vi.fn(),
   getGameScene: vi.fn(),
   getSystemRegistry: vi.fn(),
   getUserInterfaceScene: vi.fn(),
 }));
 
-vi.mock('src/modules/Utils', () => ({ getPublicRoot: vi.fn(() => '/root') }));
+vi.mock("src/modules/Utils", () => ({ getPublicRoot: vi.fn(() => "/root") }));
 
-vi.mock('src/modules/AssetModule', () => ({
+vi.mock("src/modules/AssetModule", () => ({
   buildAssetManifest: vi.fn(),
   preloadAssets: vi.fn(),
 }));
 
-vi.mock('src/constants/GeneralConstants', () => ({
-  DEFAULT_CAMPAIGN_ID: 'default-campaign',
+vi.mock("src/constants/GeneralConstants", () => ({
+  DEFAULT_CAMPAIGN_ID: "default-campaign",
   DELTATIME_MS: 1000,
   MAX_DELTA_TIME_SECONDS: 0.1,
 }));
 
-vi.mock('src/constants/TokenConstants', () => {
+vi.mock("src/constants/TokenConstants", () => {
   class FactoryTokenA {}
   class FactoryTokenB {}
   class SystemTokenA {}
@@ -83,30 +83,30 @@ vi.mock('src/constants/TokenConstants', () => {
 
 // ─── Imports (after mocks) ─────────────────────────────────────────────────
 
-import { Engine } from '@babylonjs/core';
-import { container } from 'tsyringe';
-import MainMenuScene from 'src/scenes/MainMenuScene';
-import CampaignState from 'src/states/CampaignState';
+import { Engine } from "@babylonjs/core";
+import { container } from "tsyringe";
+import MainMenuScene from "src/scenes/MainMenuScene";
+import CampaignState from "src/states/CampaignState";
 import {
   FACTORY_TOKENS,
   SYSTEM_TOKENS,
   STATE_TOKENS,
   COMPONENT_TOKENS,
   PROCESSOR_TOKENS,
-} from 'src/constants/TokenConstants';
+} from "src/constants/TokenConstants";
 import {
   initAudioState,
   initGameplayState,
   initGameScene,
-} from 'src/modules/SceneModule';
+} from "src/modules/SceneModule";
 import {
   getCampaignState,
   getGameScene,
   getSystemRegistry,
   getUserInterfaceScene,
-} from 'src/modules/GameStateModule';
-import { getPublicRoot } from 'src/modules/Utils';
-import { buildAssetManifest, preloadAssets } from 'src/modules/AssetModule';
+} from "src/modules/GameStateModule";
+import { getPublicRoot } from "src/modules/Utils";
+import { buildAssetManifest, preloadAssets } from "src/modules/AssetModule";
 import {
   gotoMainMenu,
   closeMainMenu,
@@ -118,7 +118,7 @@ import {
   registerComponentArrays,
   registerProcessorArrays,
   startFactories,
-} from 'src/modules/InitModule';
+} from "src/modules/InitModule";
 
 // ─── Setup helpers ──────────────────────────────────────────────────────────
 
@@ -132,7 +132,7 @@ let resolveMap: Map<any, any>;
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  vi.clearAllMocks(); 
+  vi.clearAllMocks();
 
   mockEngine = {
     runRenderLoop: vi.fn(),
@@ -150,11 +150,13 @@ beforeEach(() => {
   resolveMap = new Map();
   resolveMap.set(Engine, mockEngine);
   resolveMap.set(MainMenuScene, mockMainMenu);
-  vi.mocked(container.resolve).mockImplementation((t: any) => resolveMap.get(t));
+  vi.mocked(container.resolve).mockImplementation((t: any) =>
+    resolveMap.get(t),
+  );
 
   vi.mocked(getCampaignState).mockReturnValue({
-    campaignId: 'test-campaign',
-    startSceneId: 'test-scene',
+    campaignId: "test-campaign",
+    startSceneId: "test-scene",
   } as any);
   vi.mocked(getGameScene).mockReturnValue(mockScene as any);
   vi.mocked(getUserInterfaceScene).mockReturnValue(mockUIScene as any);
@@ -162,12 +164,12 @@ beforeEach(() => {
   vi.mocked(buildAssetManifest).mockResolvedValue({} as any);
   vi.mocked(preloadAssets).mockResolvedValue(undefined as any);
   vi.mocked(initGameScene).mockResolvedValue(undefined);
-  vi.mocked(initAudioState).mockResolvedValue({ audio: 'state' } as any);
+  vi.mocked(initAudioState).mockResolvedValue({ audio: "state" } as any);
 
   fetchMock = vi.fn().mockResolvedValue({
-    json: vi.fn().mockResolvedValue({ some: 'campaign' }),
+    json: vi.fn().mockResolvedValue({ some: "campaign" }),
   });
-  vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
@@ -176,11 +178,11 @@ afterEach(() => {
 
 // ─── gotoMainMenu ───────────────────────────────────────────────────────────
 
-describe('gotoMainMenu', () => {
-  it('sets audio state and starts a render loop that calls render()', async () => {
+describe("gotoMainMenu", () => {
+  it("sets audio state and starts a render loop that calls render()", async () => {
     await gotoMainMenu();
 
-    expect(mockMainMenu.audioState).toEqual({ audio: 'state' });
+    expect(mockMainMenu.audioState).toEqual({ audio: "state" });
     expect(mockEngine.runRenderLoop).toHaveBeenCalledOnce();
 
     const cb = mockEngine.runRenderLoop.mock.calls[0][0];
@@ -188,28 +190,28 @@ describe('gotoMainMenu', () => {
     expect(mockMainMenu.render).toHaveBeenCalledOnce();
   });
 
-  it('awaits initAudioState before starting the render loop', async () => {
+  it("awaits initAudioState before starting the render loop", async () => {
     const events: string[] = [];
     vi.mocked(initAudioState).mockImplementation(async () => {
-      events.push('initAudio');
-      return { audio: 'state' } as any;
+      events.push("initAudio");
+      return { audio: "state" } as any;
     });
-    mockEngine.runRenderLoop.mockImplementation(() => events.push('runLoop'));
+    mockEngine.runRenderLoop.mockImplementation(() => events.push("runLoop"));
 
     await gotoMainMenu();
 
-    expect(events).toEqual(['initAudio', 'runLoop']);
+    expect(events).toEqual(["initAudio", "runLoop"]);
   });
 
-  it('leaves the menu without audio and no render loop if initAudioState rejects', async () => {
-    vi.mocked(initAudioState).mockRejectedValue(new Error('audio fail'));
+  it("leaves the menu without audio and no render loop if initAudioState rejects", async () => {
+    vi.mocked(initAudioState).mockRejectedValue(new Error("audio fail"));
 
-    await expect(gotoMainMenu()).rejects.toThrow('audio fail');
+    await expect(gotoMainMenu()).rejects.toThrow("audio fail");
     expect(mockEngine.runRenderLoop).not.toHaveBeenCalled();
     expect(mockMainMenu.audioState).toBeUndefined();
   });
 
-  it('does not stop an existing render loop (bug: multiple calls stack loops)', async () => {
+  it("does not stop an existing render loop (bug: multiple calls stack loops)", async () => {
     await gotoMainMenu();
     await gotoMainMenu();
 
@@ -220,8 +222,8 @@ describe('gotoMainMenu', () => {
 
 // ─── closeMainMenu ──────────────────────────────────────────────────────────
 
-describe('closeMainMenu', () => {
-  it('disposes the main menu scene', () => {
+describe("closeMainMenu", () => {
+  it("disposes the main menu scene", () => {
     closeMainMenu();
     expect(mockMainMenu.dispose).toHaveBeenCalledOnce();
   });
@@ -229,65 +231,68 @@ describe('closeMainMenu', () => {
 
 // ─── createNewEngine ────────────────────────────────────────────────────────
 
-describe('createNewEngine', () => {
+describe("createNewEngine", () => {
   let mockCanvas: any;
-  let mockDoc: { getElementById: ReturnType<typeof vi.fn>; addEventListener: ReturnType<typeof vi.fn> };
+  let mockDoc: {
+    getElementById: ReturnType<typeof vi.fn>;
+    addEventListener: ReturnType<typeof vi.fn>;
+  };
   let mockWin: { addEventListener: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    mockCanvas = { id: 'gameCanvas' };
+    mockCanvas = { id: "gameCanvas" };
     mockDoc = {
       getElementById: vi.fn().mockReturnValue(mockCanvas),
       addEventListener: vi.fn(),
     };
     mockWin = { addEventListener: vi.fn() };
-    vi.stubGlobal('document', mockDoc);
-    vi.stubGlobal('window', mockWin);
+    vi.stubGlobal("document", mockDoc);
+    vi.stubGlobal("window", mockWin);
   });
 
-  it('constructs an Engine with the gameCanvas element', () => {
+  it("constructs an Engine with the gameCanvas element", () => {
     const engine = createNewEngine();
     expect(Engine).toHaveBeenCalledWith(mockCanvas);
     expect((engine as any).canvas).toBe(mockCanvas);
   });
 
-  it('registers a resize listener on window', () => {
+  it("registers a resize listener on window", () => {
     createNewEngine();
     const [event, handler] = mockWin.addEventListener.mock.calls.find(
-      (c) => c[0] === 'resize',
+      (c) => c[0] === "resize",
     )!;
-    expect(event).toBe('resize');
-    expect(typeof handler).toBe('function');
+    expect(event).toBe("resize");
+    expect(typeof handler).toBe("function");
   });
 
-  it('registers a fullscreenchange listener on document', () => {
+  it("registers a fullscreenchange listener on document", () => {
     createNewEngine();
     const [event, handler] = mockDoc.addEventListener.mock.calls.find(
-      (c) => c[0] === 'fullscreenchange',
+      (c) => c[0] === "fullscreenchange",
     )!;
-    expect(event).toBe('fullscreenchange');
-    expect(typeof handler).toBe('function');
+    expect(event).toBe("fullscreenchange");
+    expect(typeof handler).toBe("function");
   });
 
-  it('calls engine.resize when window resizes', () => {
+  it("calls engine.resize when window resizes", () => {
     const engine = createNewEngine();
     const handler = mockWin.addEventListener.mock.calls.find(
-      (c) => c[0] === 'resize',
+      (c) => c[0] === "resize",
     )![1];
     handler();
     expect((engine as any).resize).toHaveBeenCalledOnce();
   });
 
-  it('calls engine.resize when fullscreen changes', () => {
+  it("calls engine.resize when fullscreen changes", () => {
     const engine = createNewEngine();
     const handler = mockDoc.addEventListener.mock.calls.find(
-      (c) => c[0] === 'fullscreenchange',
+      (c) => c[0] === "fullscreenchange",
     )![1];
     handler();
     expect((engine as any).resize).toHaveBeenCalledOnce();
   });
 
-  it('does not register the engine with the container (caller responsibility)', () => {
+  it("does not register the engine with the container (caller responsibility)", () => {
     createNewEngine();
     expect(container.register).not.toHaveBeenCalled();
   });
@@ -295,26 +300,28 @@ describe('createNewEngine', () => {
 
 // ─── startGame ──────────────────────────────────────────────────────────────
 
-describe('startGame', () => {
-  it('shows the loading screen before fetching the campaign', async () => {
+describe("startGame", () => {
+  it("shows the loading screen before fetching the campaign", async () => {
     const events: string[] = [];
-    mockMainMenu.loadingScreen.show.mockImplementation(() => events.push('show'));
+    mockMainMenu.loadingScreen.show.mockImplementation(() =>
+      events.push("show"),
+    );
     fetchMock.mockImplementation(async () => {
-      events.push('fetch');
+      events.push("fetch");
       return { json: async () => ({}) };
     });
 
     await startGame();
 
-    expect(events[0]).toBe('show');
-    expect(events[1]).toBe('fetch');
+    expect(events[0]).toBe("show");
+    expect(events[1]).toBe("fetch");
   });
 
-  it('fetches the default campaign JSON and registers the CampaignState', async () => {
+  it("fetches the default campaign JSON and registers the CampaignState", async () => {
     await startGame();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/root/data/campaigns/default-campaign/campaign.json',
+      "/root/data/campaigns/default-campaign/campaign.json",
     );
     expect(container.register).toHaveBeenCalledWith(
       CampaignState,
@@ -322,51 +329,54 @@ describe('startGame', () => {
     );
   });
 
-  it('builds a manifest and preloads assets with a progress callback', async () => {
+  it("builds a manifest and preloads assets with a progress callback", async () => {
     vi.mocked(preloadAssets).mockImplementation(async (scene, _m, cb) => {
       cb(50, 100);
     });
 
     await startGame();
 
-    expect(buildAssetManifest).toHaveBeenCalledWith('test-campaign');
+    expect(buildAssetManifest).toHaveBeenCalledWith("test-campaign");
     expect(preloadAssets).toHaveBeenCalledWith(
       mockMainMenu,
       expect.anything(),
       expect.any(Function),
     );
-    expect(mockMainMenu.loadingScreen.setProgress).toHaveBeenCalledWith(50, 100);
+    expect(mockMainMenu.loadingScreen.setProgress).toHaveBeenCalledWith(
+      50,
+      100,
+    );
   });
 
-  it('stops the render loop, disposes the menu, inits the starting scene, then starts the loop', async () => {
+  it("stops the render loop, disposes the menu, inits the starting scene, then starts the loop", async () => {
     const events: string[] = [];
-    mockEngine.stopRenderLoop.mockImplementation(() => events.push('stopLoop'));
-    mockMainMenu.dispose.mockImplementation(() => events.push('dispose'));
+    mockEngine.stopRenderLoop.mockImplementation(() => events.push("stopLoop"));
+    mockMainMenu.dispose.mockImplementation(() => events.push("dispose"));
     vi.mocked(initGameScene).mockImplementation(async () => {
-      events.push('initScene');
+      events.push("initScene");
     });
-    mockEngine.runRenderLoop.mockImplementation(() => events.push('runLoop'));
+    mockEngine.runRenderLoop.mockImplementation(() => events.push("runLoop"));
 
     await startGame();
 
-    expect(events).toEqual(['stopLoop', 'dispose', 'initScene', 'runLoop']);
+    expect(events).toEqual(["stopLoop", "dispose", "initScene", "runLoop"]);
   });
 
-  it('initializes the starting scene with the campaign startSceneId', async () => {
+  it("initializes the starting scene with the campaign startSceneId", async () => {
     await startGame();
-    expect(initGameScene).toHaveBeenCalledWith('test-scene');
+    expect(initGameScene).toHaveBeenCalledWith("test-scene");
   });
 });
 
 // ─── render loop delta time (via startGame) ─────────────────────────────────
 
-describe('render loop delta time (via startGame)', () => {
+describe("render loop delta time (via startGame)", () => {
   const startAndCapture = async () => {
     await startGame();
     return mockEngine.runRenderLoop.mock.calls[0][0] as () => void;
   };
 
-  it('passes normal delta time to systems', async () => {
+  it("passes normal delta time to systems", async () => {
     const cb = await startAndCapture();
     mockScene.deltaTime = 50; // 50ms → 0.05s
 
@@ -375,7 +385,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockSystem.update).toHaveBeenCalledWith(0.05);
   });
 
-  it('caps large delta time at MAX_DELTA_TIME_SECONDS', async () => {
+  it("caps large delta time at MAX_DELTA_TIME_SECONDS", async () => {
     const cb = await startAndCapture();
     mockScene.deltaTime = 5000; // 5000ms → 5s → capped at 0.1
 
@@ -384,7 +394,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockSystem.update).toHaveBeenCalledWith(0.1);
   });
 
-  it('converts NaN delta time to 0', async () => {
+  it("converts NaN delta time to 0", async () => {
     const cb = await startAndCapture();
     (mockScene as any).deltaTime = undefined;
 
@@ -393,7 +403,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockSystem.update).toHaveBeenCalledWith(0);
   });
 
-  it('passes negative delta time through unchanged (bug: no lower clamp)', async () => {
+  it("passes negative delta time through unchanged (bug: no lower clamp)", async () => {
     const cb = await startAndCapture();
     mockScene.deltaTime = -50; // -50ms → -0.05s
 
@@ -402,7 +412,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockSystem.update).toHaveBeenCalledWith(-0.05);
   });
 
-  it('renders scene and UI on every tick', async () => {
+  it("renders scene and UI on every tick", async () => {
     const cb = await startAndCapture();
 
     cb();
@@ -411,7 +421,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockUIScene.render).toHaveBeenCalledOnce();
   });
 
-  it('updates every registered system', async () => {
+  it("updates every registered system", async () => {
     const cb = await startAndCapture();
     mockScene.deltaTime = 10;
 
@@ -423,7 +433,7 @@ describe('render loop delta time (via startGame)', () => {
     expect(mockSystem.update).toHaveBeenCalledTimes(SYSTEM_TOKENS.length);
   });
 
-  it('throws if a system is not registered (no null guard)', async () => {
+  it("throws if a system is not registered (no null guard)", async () => {
     const cb = await startAndCapture();
     mockSystemRegistry.getGameSystemBySystemId.mockReturnValue(undefined);
 
@@ -433,8 +443,8 @@ describe('render loop delta time (via startGame)', () => {
 
 // ─── registerFactories ──────────────────────────────────────────────────────
 
-describe('registerFactories', () => {
-  it('instantiates and registers each factory token', () => {
+describe("registerFactories", () => {
+  it("instantiates and registers each factory token", () => {
     const registry = { registerNewEntityFactory: vi.fn() };
     registerFactories(registry as any);
 
@@ -448,10 +458,10 @@ describe('registerFactories', () => {
 
 // ─── registerSystems ────────────────────────────────────────────────────────
 
-describe('registerSystems', () => {
-  it('instantiates each system with the scene and registers it', () => {
+describe("registerSystems", () => {
+  it("instantiates each system with the scene and registers it", () => {
     const registry = { registerNewGameSystem: vi.fn() };
-    const scene = { id: 'game-scene' };
+    const scene = { id: "game-scene" };
 
     registerSystems(registry as any, scene as any);
 
@@ -465,10 +475,10 @@ describe('registerSystems', () => {
 
 // ─── registerStates ─────────────────────────────────────────────────────────
 
-describe('registerStates', () => {
-  it('registers AudioState first, then each state token', async () => {
+describe("registerStates", () => {
+  it("registers AudioState first, then each state token", async () => {
     const registry = { registerNewGameState: vi.fn() };
-    vi.mocked(initAudioState).mockResolvedValue({ audio: 'state' } as any);
+    vi.mocked(initAudioState).mockResolvedValue({ audio: "state" } as any);
 
     await registerStates(registry as any);
 
@@ -476,11 +486,11 @@ describe('registerStates', () => {
       1 + STATE_TOKENS.length,
     );
     const firstCall = registry.registerNewGameState.mock.calls[0];
-    expect(firstCall[0]).toBe('AudioState');
-    expect(firstCall[1]).toEqual({ audio: 'state' });
+    expect(firstCall[0]).toBe("AudioState");
+    expect(firstCall[1]).toEqual({ audio: "state" });
   });
 
-  it('calls initGameplayState after registering states', async () => {
+  it("calls initGameplayState after registering states", async () => {
     const registry = { registerNewGameState: vi.fn() };
 
     await registerStates(registry as any);
@@ -492,8 +502,8 @@ describe('registerStates', () => {
 
 // ─── registerComponentArrays ────────────────────────────────────────────────
 
-describe('registerComponentArrays', () => {
-  it('registers each component token by name', async () => {
+describe("registerComponentArrays", () => {
+  it("registers each component token by name", async () => {
     const registry = { registerNewComponentArray: vi.fn() };
 
     await registerComponentArrays(registry as any);
@@ -501,15 +511,17 @@ describe('registerComponentArrays', () => {
     expect(registry.registerNewComponentArray).toHaveBeenCalledTimes(
       COMPONENT_TOKENS.length,
     );
-    const names = registry.registerNewComponentArray.mock.calls.map((c) => c[0]);
+    const names = registry.registerNewComponentArray.mock.calls.map(
+      (c) => c[0],
+    );
     expect(names).toEqual(COMPONENT_TOKENS.map((t) => t.name));
   });
 });
 
 // ─── registerProcessorArrays ────────────────────────────────────────────────
 
-describe('registerProcessorArrays', () => {
-  it('instantiates and registers each processor token', async () => {
+describe("registerProcessorArrays", () => {
+  it("instantiates and registers each processor token", async () => {
     const registry = { registerNewProcessor: vi.fn() };
 
     await registerProcessorArrays(registry as any);
@@ -524,8 +536,8 @@ describe('registerProcessorArrays', () => {
 
 // ─── startFactories ─────────────────────────────────────────────────────────
 
-describe('startFactories', () => {
-  it('calls start on each factory with the campaign id', async () => {
+describe("startFactories", () => {
+  it("calls start on each factory with the campaign id", async () => {
     const factoryA = { start: vi.fn().mockResolvedValue(undefined) };
     const factoryB = { start: vi.fn().mockResolvedValue(undefined) };
     const registry = {
@@ -536,11 +548,11 @@ describe('startFactories', () => {
 
     await startFactories(registry as any);
 
-    expect(factoryA.start).toHaveBeenCalledWith('test-campaign');
-    expect(factoryB.start).toHaveBeenCalledWith('test-campaign');
+    expect(factoryA.start).toHaveBeenCalledWith("test-campaign");
+    expect(factoryB.start).toHaveBeenCalledWith("test-campaign");
   });
 
-  it('re-reads getCampaignState on every iteration (quirk)', async () => {
+  it("re-reads getCampaignState on every iteration (quirk)", async () => {
     const factoryA = { start: vi.fn().mockResolvedValue(undefined) };
     const factoryB = { start: vi.fn().mockResolvedValue(undefined) };
     const registry = {
@@ -549,13 +561,13 @@ describe('startFactories', () => {
       ),
     };
     vi.mocked(getCampaignState)
-      .mockReturnValueOnce({ campaignId: 'a' } as any)
-      .mockReturnValueOnce({ campaignId: 'b' } as any);
+      .mockReturnValueOnce({ campaignId: "a" } as any)
+      .mockReturnValueOnce({ campaignId: "b" } as any);
 
     await startFactories(registry as any);
 
-    expect(factoryA.start).toHaveBeenCalledWith('a');
-    expect(factoryB.start).toHaveBeenCalledWith('b');
+    expect(factoryA.start).toHaveBeenCalledWith("a");
+    expect(factoryB.start).toHaveBeenCalledWith("b");
     expect(getCampaignState).toHaveBeenCalledTimes(FACTORY_TOKENS.length);
   });
 });
