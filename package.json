@@ -12,7 +12,9 @@
 		"generateOhm": "npx ohm generateBundles --withTypes --esm 'src/parser/*.ohm'",
 		"test": "vitest",
 		"test:run": "vitest run",
-		"coverage": "vitest run --coverage"
+		"coverage": "vitest run --coverage",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
 	},
 	"dependencies": {
 		"@babylonjs/addons": "^9.22.1",
@@ -37,6 +39,7 @@
 		"@vitest/coverage-v8": "^5.1.2",
 		"esbuild": "^0.28.1",
 		"eslint": "^10.16.0",
+		"prettier": "3.10.3",
 		"queue-typescript": "^1.0.1",
 		"typescript": "~5.9.3",
 		"typescript-eslint": "^8.75.0",
